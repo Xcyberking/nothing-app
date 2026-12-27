@@ -165,7 +165,7 @@ class MainActivity : ComponentActivity() {
         // the pet over other apps (Settings → Pets → Outside AntiGem)
         ai.antigem.ui.components.pet.PetFloating.attach(this, chatViewModel)
         ai.antigem.data.agent.ChatCompletionMonitor.start(application, chatViewModel)
-        // notifications and the in-app banner when a chat needs you or finishes (Settings → Agents)
+        // Notifications and the in-app banner (Settings → Notifications & alerts)
         ai.antigem.data.attention.AgentNotifier.start(application, chatViewModel)
         ai.antigem.data.memory.MemorySync.start(chatViewModel)
         handleIncomingFileIntent(intent)
@@ -385,6 +385,15 @@ class MainActivity : ComponentActivity() {
             val languageUpdateOffer = ai.antigem.i18n.LanguageUpdateCheck.offer
             // the first-launch setup is done (or was never needed): until then it is the only thing on screen
             val setupDone by ai.antigem.ui.onboarding.FirstSetup.done.collectAsState()
+            val analytics = remember { ai.antigem.data.analytics.AndroidAnalytics.get(this@MainActivity) }
+            val analyticsState = analytics?.state?.collectAsState()?.value
+            val publicPane = history.activeMode != AppViewMode.PRIVATE_SPACE
+            if (analytics != null && publicPane) {
+                androidx.lifecycle.compose.LifecycleResumeEffect(analytics) {
+                    analytics.foreground(true)
+                    onPauseOrDispose { analytics.foreground(false) }
+                }
+            }
 
             LaunchedEffect(isFloatingDiagnosticsEnabled) {
                 if (isFloatingDiagnosticsEnabled) {
@@ -1243,6 +1252,8 @@ class MainActivity : ComponentActivity() {
                                     showBetaOffNotice -> "beta_off"
                                     settingsResetNotice -> "settings_reset"
                                     languageUpdateOffer != null -> "language"
+                                    publicPane && analyticsState?.loading == false &&
+                                        analyticsState.record.consent == ai.antigem.analytics.Consent.UNDECIDED -> "analytics"
                                     !securityReviewDone && "security" !in answeredNotices -> "security"
                                     !launcherQuestionDone && "terminal_icon" !in answeredNotices -> "terminal_icon"
                                     linuxDue && !linuxUpdate.running -> "termux_update"
@@ -1299,6 +1310,9 @@ class MainActivity : ComponentActivity() {
                                             onNotNow = { ai.antigem.i18n.LanguageUpdateCheck.notNow(this@MainActivity) },
                                             onDone = { ai.antigem.i18n.LanguageUpdateCheck.clear() }
                                         )
+                                    }
+                                    "analytics" -> if (analytics != null && dueNotice == "analytics") {
+                                        ai.antigem.ui.onboarding.AnalyticsNotice(analytics)
                                     }
                                     "security" -> ai.antigem.ui.onboarding.SecurityReviewDialog(
                                         onComplete = {

@@ -14,44 +14,47 @@ class WorkPowerPolicyTest {
         assertTrue(start.display)
         assertTrue(start.wifi)
         assertNull(start.automaticUntil)
-        assertFalse(policy.update(10 * minute, work, true, defaults).display)
-        val locked = policy.update(12 * minute, work, false, defaults)
+        assertTrue(policy.update(59 * minute, work, true, defaults).display)
+        assertFalse(policy.update(60 * minute, work, true, defaults).display)
+        val locked = policy.update(62 * minute, work, false, defaults)
         assertFalse(locked.display)
-        assertEquals(22 * minute, locked.automaticUntil)
+        assertEquals(122 * minute, locked.automaticUntil)
+        assertNull(policy.update(63 * minute, work, true, defaults).automaticUntil)
     }
 
     @Test fun staleWorkCannotRenewOnUpdatesOrScreenChanges() {
         val work = setOf("member")
         policy.update(0, work, false, defaults)
         policy.update(minute, work, true, defaults)
-        assertEquals(10 * minute, policy.update(9 * minute, work, false, defaults).automaticUntil)
-        val expired = policy.update(10 * minute, work, false, defaults)
+        assertEquals(60 * minute, policy.update(59 * minute, work, false, defaults).automaticUntil)
+        val expired = policy.update(60 * minute, work, false, defaults)
         assertNull(expired.nextChange)
         assertFalse(expired.wifi)
-        assertNull(policy.update(11 * minute, work, false, defaults).automaticUntil)
-        policy.update(12 * minute, emptySet(), false, defaults)
-        assertEquals(23 * minute, policy.update(13 * minute, work, false, defaults).automaticUntil)
+        assertNull(policy.update(61 * minute, work, false, defaults).automaticUntil)
+        policy.update(62 * minute, emptySet(), false, defaults)
+        assertEquals(123 * minute, policy.update(63 * minute, work, false, defaults).automaticUntil)
     }
 
     @Test fun overlappingJobsDoNotExtendEachOther() {
         policy.update(0, setOf("chat"), false, defaults)
         val both = policy.update(8 * minute, setOf("chat", "speech"), false, defaults)
-        assertEquals(18 * minute, both.automaticUntil)
-        assertEquals(10 * minute, policy.update(9 * minute, setOf("chat"), false, defaults).automaticUntil)
+        assertEquals(68 * minute, both.automaticUntil)
+        assertEquals(60 * minute, policy.update(9 * minute, setOf("chat"), false, defaults).automaticUntil)
         assertNull(policy.update(9 * minute, emptySet(), false, defaults).nextChange)
     }
 
     @Test fun releasingOneOwnerPreservesTheOther() {
+        val options = defaults.copy(automaticMinutes = 10)
         policy.startManual(0)
-        val both = policy.update(minute, setOf("chat"), false, defaults)
+        val both = policy.update(minute, setOf("chat"), false, options)
         assertEquals(60 * minute, both.manualUntil)
         assertEquals(11 * minute, both.nextChange)
         policy.stopManual()
-        val remaining = policy.update(2 * minute, setOf("chat"), false, defaults)
+        val remaining = policy.update(2 * minute, setOf("chat"), false, options)
         assertEquals(11 * minute, remaining.automaticUntil)
         assertNull(remaining.manualUntil)
         policy.startManual(3 * minute)
-        assertEquals(63 * minute, policy.update(4 * minute, emptySet(), false, defaults).manualUntil)
+        assertEquals(63 * minute, policy.update(4 * minute, emptySet(), false, options).manualUntil)
     }
 
     @Test fun expiredManualLockCanBeReacquiredAndTimeoutChangesUseOriginalStart() {

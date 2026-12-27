@@ -2,15 +2,21 @@
 
 [Privacy and purpose](README.md) · [Service repository](https://github.com/antigem/analytics) · [Multiplatform roadmap](../multiplatform_guide/README.md)
 
-**Current boundary** — Service source and documentation only. No AntiGem client, production database, live collection or sponsor figures are implied by this plan.
+**27 December 2026** · [Deployment and activation](DEPLOY.md). Production accepts check-ins and empty declines. Staging remains closed. No Android release or sponsor figures have been published as part of setup.
 
 | Phase | State |
 | --- | --- |
-| 1. Service source | [Source, tests and workflows](https://github.com/antigem/analytics) prepared. No execution evidence yet. |
-| 2. Staging | Pending credentials and a synthetic trial. |
-| 3. Reporting | Code prepared. Performance, release archive and public launch pending. |
-| 4. Client | Deferred to the maintainer. |
+| 1. Service source | [Source, tests and workflows](https://github.com/antigem/analytics) deployed. All 11 service tests passed locally. |
+| 2. Staging | Deployed with collection off. Synthetic intake rehearsal pending. |
+| 3. Reporting | Production dashboard and hourly trigger active. First closed day and capacity review pending. Optional release archive off. |
+| 4. Client | Official stable and beta source added, with a local debug preview. Device review pending. |
 | 5. Release | Pending client and privacy review. |
+
+## Verification on December 27, 2026
+
+- `pnpm test` in the service checkout passed 11 tests on Node 26.8.1. Both database creation workflows and both deployments completed on GitHub. Each dashboard opened with no published reports. The workflows warned that older JavaScript actions ran on Node 24.
+- `./gradlew :analytics-core:testDebugUnitTest :app:compileReleaseKotlin -Pnetcap=bundle` passed. Eight consent and lifecycle tests and two loopback HTTP tests covered the one-shot decline, exact fields, redirects, retries, storage errors, daily limits and deletion. The default release compile first stopped on missing Netcap hashes. The local bundle option avoids the release-only pin requirement.
+- The checkout still has the previously published beta version number. Assign the next beta version and changelog separately at release time. No APK was built, installed or published. The phone review and enabled staging rehearsal remain open. The later signer checks, debug preview and new tests have not yet been compiled or run.
 
 ## Phase 1 • Public service source
 
@@ -33,11 +39,11 @@
 - Prepare public daily, rolling and completed calendar reports. Compare like periods. Preserve the release and method used for each report. Publish aggregate snapshots with dated corrections. A public repository demonstrates how counting works but cannot prove every check-in represents a person.
 - Verify the dashboard on mobile and desktop. Serve only precomputed public data. Keep device records, administrative access and credentials private. Agree on a minimum group size before publishing.
 - Label the public counts as reported declines. Only publish closed monthly totals of 20 or more in dashboard history, CSV and GitHub reports. Keep the open month and unrestricted lifetime total private. Never add declines to device totals or infer acceptance rates.
-- The service operator supplies Cloudflare credentials later. Enabling a public intake endpoint requires a separate release decision.
+- Enabling a public intake endpoint requires a separate release decision.
 
-## Phase 4 • Client design, deferred
+## Phase 4 • Android client
 
-The maintainer will handle integration later. Revisit the [platform boundaries](../multiplatform_guide/SCOPE.md) and [Settings ownership rules](../multiplatform_guide/SETTINGS.md) first. Confirm target clients, Android 7 behavior, signing and channel boundaries, and the identifier policy for desktop before choosing shared Kotlin or platform-specific source.
+The [shared Kotlin source](../../analytics-core/src/main/kotlin/ai/antigem/analytics) handles consent, request construction, deduplication, backoff and deletion. [Android](../../app/src/main/java/ai/antigem/data/analytics/AndroidAnalytics.kt) owns identity and no-backup storage. Only officially signed Android stable and beta releases can send analytics. Non-alpha debug builds use a local preview. Alpha and other release builds omit the feature. Desktop needs separate foreground, local consent, identity and storage adapters. Do not enable desktop or move reporting to the bridge.
 
 Consent belongs to the device displaying the app. A linked PC, remote server, chroot, Termux session, profile, workspace or agent does not get its own check-in or inherit consent. Do not reuse any authentication key. Cover clean installs, upgrades, reinstalls, private use, cancellation, retries, reset and deletion. Keep debug and test builds away from production.
 

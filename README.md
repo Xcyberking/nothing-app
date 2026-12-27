@@ -58,6 +58,9 @@ Each agent runs its real CLI inside Nothing's built-in Linux environment, render
 - **Jarvis voice assistant** — hands-free voice control and background task handover
 - **Teams, global context & memory** — multi-agent teams with shared instructions and memory
 - **Private Space** — encrypted vault for keys, passwords and 2FA codes
+- **Context & Prompt cache meter** — monitor context usage, cache reads/writes, and ETA right above the message box or beside the model
+- **Codex subagents in sidebar** — expand Codex chats to inspect and open subagent threads, compaction status, and inspected image previews
+- **Termux package mirror picker** — benchmark mirror speeds and pick the fastest server/region in Settings → Terminal → Change package mirror
 - **Built-in Termux hosting (`/host`)** — one command detects & hosts static sites, Node/Next/Vite, Python Flask/FastAPI, and bots with wake-lock, background PID/logs, LAN IP, optional public HTTPS tunnel, and browser preview
 - **12 built-in animated pets** — including `Nova` (Nothing orbital orb), `Panda`, `Shiba`, `Astro` and more, plus Pet Store packs
 - **Curated flagship themes** — `Nothing Obsidian`, `Nothing Pure`, `Titanium Pro`, `Cyber Neon`, `Emerald Vault`, `Crimson Carbon`, `Arctic Frost`, `Royal Amethyst`, `Matcha Studio` and more

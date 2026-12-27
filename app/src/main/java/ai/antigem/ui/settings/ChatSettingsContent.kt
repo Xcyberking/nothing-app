@@ -62,6 +62,7 @@ internal fun ChatSettingsContent(
     val installed = localInstalled ?: if (LocalSettingsReady.current)
         vm.isLocalToolsInstalled.collectAsState(initial = null).value else null
     val access = SettingsAvailability(
+        analyticsAvailable = remember(context) { ai.antigem.data.analytics.AndroidAnalytics.available(context) },
         pcActive = pc.enabled.homeValue() && activePc != null && pc.pcs.homeValue().any { it.id == activePc },
         agents = vm.enabledAgents.homeValue(),
         developer = DeveloperOptions.enabled,
@@ -100,6 +101,7 @@ internal fun ChatSettingsContent(
                     section.title, note = if (section == BACKUPS) L.settings.dialog.theUbuntuChrootHasItsOwn else null
                 ) { nav.open(SERVERS) }
                 MAIN -> SettingsHome(access, nav::open)
+                ANALYTICS -> PrivacyAnalyticsPage()
                 DATA_RECOVERY -> DataRecovery(access, nav::open)
                 AGENTS, CONNECTIONS, DEVICE_TOOLS, EXTENSIONS, AGENT_TOOLS,
                 CHAT_NAVIGATION, HOME_SCREEN, FLOATING_PILLS ->
@@ -292,7 +294,7 @@ private fun SettingsDestination(
     ) {
         when (target) {
             SERVER_ADDRESSES, SERVER_SSH, SERVER_CONTROL, SERVER_FORWARDS, SERVER_SECURITY, SERVER_PATHS, UBUNTU_SESSION, UBUNTU_STORAGE, UBUNTU_NETWORK, UBUNTU_PACKAGES, UBUNTU_BACKUP, UBUNTU_MAINTENANCE, GITHUB_ACCOUNT, GITHUB_IDENTITY, GITHUB_REPOS, GITLAB_ACCOUNT, GITLAB_IDENTITY, GITLAB_REPOS, APP_RESET, CONNECT_PC, UBUNTU_CHROOT, GITHUB, GITLAB,
-            TERMUX_ONLY, MAIN, AGENTS, CONNECTIONS, DEVICE_TOOLS, EXTENSIONS, AGENT_TOOLS, DATA_RECOVERY, ABOUT_HELP, BATTERY, NOTIFICATIONS,
+            TERMUX_ONLY, MAIN, AGENTS, CONNECTIONS, DEVICE_TOOLS, EXTENSIONS, AGENT_TOOLS, ANALYTICS, DATA_RECOVERY, ABOUT_HELP, BATTERY, NOTIFICATIONS,
             READ_ALOUD, MESSAGE_DETAILS, AGENT_STEPS, CHAT_LINKS, AGENT_PICKER, CHAT_HEADER, CHAT_SIDEBAR, CHAT_JUMP,
             BOTTOM_NAVIGATION, PILL_HANDLE, PILL_PAGES, PILL_OVERVIEW, PILL_POSITION,
             LANGUAGE_STORE, LANGUAGE_CREATE,

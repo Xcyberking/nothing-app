@@ -32,7 +32,7 @@ import java.util.UUID
 
 /**
  * Keeps Jarvis reachable while hands-free mode is on (the screen can be off and another app in front): the microphone
- * for the wake phrase, the headset / Bluetooth button (one press talks or sends, two presses stop), and a notification
+ * for the wake phrase, the headset / Bluetooth button, and a notification
  * that shows what Jarvis is doing with Talk / Send / Stop buttons.
  */
 class JarvisService : Service() {
@@ -100,9 +100,13 @@ class JarvisService : Service() {
             }
         }
         wakeLock.acquire(this, 6 * 60 * 60 * 1000L)
-        startMediaSession()
         job?.cancel()
         job = scope.launch {
+            launch {
+                JarvisPreferences.headsetButton.state.collect { enabled ->
+                    if (enabled) startMediaSession() else stopMediaSession()
+                }
+            }
             combine(JarvisController.phase, JarvisController.heard, JarvisTasks.tasks) { p, h, t -> Triple(p, h, t) }.collect { (p, h, tasks) ->
                 val active = tasks.count { it.active }
                 val needs = tasks.count { it.state.needsUser }
@@ -151,6 +155,11 @@ class JarvisService : Service() {
                 override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
                     @Suppress("DEPRECATION")
                     val ev = mediaButtonIntent.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+                    // Some Bluetooth controllers translate a double tap into a single Next command.
+                    if (ev.keyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
+                        if (ev.action == KeyEvent.ACTION_UP) onSkipToNext()
+                        return true
+                    }
                     val handled = ev.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || ev.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE ||
                         ev.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY || ev.keyCode == KeyEvent.KEYCODE_MEDIA_PAUSE
                     if (!handled) return false
@@ -159,12 +168,18 @@ class JarvisService : Service() {
                 }
                 override fun onPlay() = onHeadsetClick()
                 override fun onPause() = onHeadsetClick()
+                override fun onSkipToNext() {
+                    clickJob?.cancel()
+                    clicks = 0
+                    if (JarvisController.isAttached) JarvisController.onHeadsetClicks(2)
+                }
             })
             @Suppress("DEPRECATION")
             s.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
             s.setPlaybackState(
                 PlaybackState.Builder()
-                    .setActions(PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE)
+                    .setActions(PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_PLAY or
+                        PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT)
                     .setState(PlaybackState.STATE_PAUSED, 0, 1f)
                     .build()
             )
@@ -184,12 +199,17 @@ class JarvisService : Service() {
         }
     }
 
-    override fun onDestroy() {
-        job?.cancel()
+    private fun stopMediaSession() {
         clickJob?.cancel()
-        scope.cancel()
+        clicks = 0
         runCatching { session?.isActive = false; session?.release() }
         session = null
+    }
+
+    override fun onDestroy() {
+        job?.cancel()
+        scope.cancel()
+        stopMediaSession()
         wakeLock.release()
         synchronized(lock) {
             if (runningService === this) {

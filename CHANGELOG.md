@@ -7,6 +7,22 @@ edit it by hand.
 For what the app can do today, see the [README](README.md) and the [docs](https://antigem.github.io/docs/). The whole
 documentation as one text file, for AI tools: [llms-full.txt](https://antigem.github.io/llms-full.txt).
 
+## 3.0.0-beta.8 (beta) · 2026-12-27
+
+1. Expand a Codex chat in the sidebar to see its subagents. Open a subagent’s chat directly from the tool that started it
+2. Check Context and Prompt cache above the message box or beside the model. See how much context is in use, cache reads and writes, and estimated time remaining when available
+3. Outgoing messages and Stop now appear while AntiGem prepares a request. Cancelling before submission restores your draft and attachments
+4. Codex shows when it’s compacting a conversation. Expand a file tool to see images Codex inspected
+5. Choose a Termux package mirror during setup, before retrying a failed download or in Settings → Terminal → Change package mirror. Test speeds, pick a server or let Termux rotate mirrors within a region
+6. Chat alerts now play a short chime by default. Turn off Notification sound in Settings → Notifications & alerts without changing vibration
+7. Added optional daily usage statistics. Activity sharing starts off. Choosing No thanks sends one empty request for a monthly decline count. Open Settings → Privacy & analytics to change your choice, delete your device record or view public statistics
+8. Improved Antigravity chat recovery after connection problems. Open Browser in the chat controls to get a single-use sign-in link valid for two minutes
+9. Antigravity Turbo now lets you keep existing permissions or explicitly allow all current and future MCP tools across projects on the selected host
+10. Fixed disabled Antigravity MCP commands starting unexpectedly and reopening sign-in prompts
+11. Fixed repeated dictation retries and background microphone use. With Hands-free mode and Headset button enabled, double-tap your earbuds to wake an idle Jarvis
+12. TalkBack now announces Linux update status. Choose Read terminal output to review the latest output as selectable text
+13. Fixed virtual screen startup and wake lock handling on devices where Android restricts separate display groups
+
 ## 3.0.0-beta.7 (beta) · 2026-12-25
 
 1. AntiGem now checks for agent updates every 30 days by default. In Settings → Agents → Agent updates, choose which agents to check and how often. You decide which updates to install
@@ -103,7 +119,7 @@ documentation as one text file, for AI tools: [llms-full.txt](https://antigem.gi
 22. Plugins now refresh MCP schemas automatically after updates and show clearer errors when missing approval cancels an install or update
 23. Fixed a UI focus crash when removing focused views in lists, fixed sidebar lag when opening Settings, and fixed floating text selection and navigation pill positioning in right-to-left (Arabic) layouts
 
-## 3.0.0-alpha.2 (alpha) · 2026-12-25
+## 3.0.0-alpha.2 (alpha) · 2026-12-27
 
 1. Added more options to Settings. The update is still in progress.
 
@@ -112,7 +128,7 @@ documentation as one text file, for AI tools: [llms-full.txt](https://antigem.gi
 1. First AntiGem v3 alpha preview (installs side-by-side as Alpha / ai.antialp)
 2. Improved chat screen,sidebar(setting is in partial pending)
 
-## 2.0.9 · 2026-12-25
+## 2.0.9 · 2026-12-27
 
 1. This is the final update for AntiGem v2: development is now shifting to AntiGem v3 (alpha testing starting soon), and the next update will go straight to v3
 2. Queue follow-up messages while any agent is replying. Edit, reorder or remove messages, pause the queue, or send each one manually

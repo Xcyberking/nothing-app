@@ -1,5 +1,11 @@
 # Using Nothing for Android
 
+## Optional usage statistics
+In official Android stable and beta releases, choose **I agree** to share daily activity or **No thanks** to keep sharing off. No thanks attempts one empty request for the public monthly decline count. Both choices give you full access.
+After an update, **Help Nothing grow** stays open until you choose. Back leaves the prompt open. If you close the app first, it asks again next time.
+In a debug preview the choices stay on the device. No device ID, check-in, decline or deletion request is sent. The public dashboard is unavailable in preview.
+Open **Settings → Privacy & analytics** on this device. Turn **Share usage statistics** off to stop future check-ins. Turn it on and confirm to resume. To remove the device record and recent history, choose **Delete my analytics data** before uninstalling. If deletion is unconfirmed, reconnect and repeat the action. Public totals and statistical summaries remain.
+
 ## Getting around
 Open the sidebar from chat to see conversation history. The gear opens Settings. Use search there to find a page or jump to a particular control. Search follows the app language. The reference uses English. A result may point to a prerequisite when a feature is off.
 Use the navigation pills, bottom bar or page overview to switch between chat and tools. Back follows the pages you actually visited. In a floating chat, a shortcut opens in that window.
@@ -29,7 +35,7 @@ Open Settings → Chat & navigation → Bottom navigation → Pinned pages and c
 During setup, **Allow unrestricted battery use** is optional. Later, open Settings → Battery & background → Manage battery optimization. Approve Android’s request or select Nothing in the system list. To undo it, return there, select Nothing and enable optimization. Device administrator protection is separate.
 If a reply stalls when you switch apps, also check Nothing’s app info under Battery or Background power. On vivo, look for **Allow high background power consumption**. Settings → About & help → Troubleshoot offers the battery request when agents run on this phone. A connection abort can also come from a VPN or network change.
 
-**Keep working with the screen off** gives agent replies, Teams work, on-device generation, Jarvis tasks and Read Aloud a CPU wake lock when you switch apps or lock the phone. **Keep the screen on during work** controls the visible display separately. Automatic timeout defaults to 10 minutes. The display timer starts when work begins. The background timer starts the first time you leave or lock the screen. Returning to the same work does not reset either timer. Finishing work or pausing reading releases its request.
+**Keep working with the screen off** gives agent replies, Teams work, on-device generation, Jarvis tasks and Read Aloud a CPU wake lock when you switch apps or turn off the screen. **Keep the screen on during work** controls the visible display separately. **Automatic timeout** defaults to 60 minutes for each timer. The display timer starts when work begins. The background timer starts the first time you leave Nothing or turn off the screen. Returning to the same work releases the automatic CPU lock without resetting either timer. Finishing work or pausing reading releases its request.
 For longer work, use **Hold a manual CPU wake lock**, **Acquire wakelock** in the ongoing notification or `termux-wake-lock`. Release it there or use `termux-wake-unlock`. The manual timeout defaults to one hour. Releasing a manual lock leaves independent work running. Both timeouts allow 1 minute to 24 hours. Use the minus and plus buttons for exact minutes. Confirm the battery cost above two hours.
 The Wi-Fi performance lock can increase battery use. On Android 10 and later, low latency requires a Wi-Fi connection, a visible app and the screen on. Battery access and wake locks cannot guarantee that a phone will keep a process or network connection alive.
 
@@ -66,13 +72,38 @@ Open Settings → Chat & navigation → Sidebar. Turn on **Show agent filter row
 
 Turn on **Show agent icons on chats** to add an icon beside each title. Turn on **Use color for chat icons** to show agent colors independently of the new-chat picker. Agent names, project names and time since last activity have separate switches. Project names are omitted when the workspace is already selected or chats are grouped by workspace. **Icons in the All chats menu** affects only the dropdown.
 
+## Find Codex subagents
+Open the chat sidebar and find the Codex chat that started the work. Tap the number and arrow beside its title to expand its subagents. Tap a child to open its conversation. A child with its own number can also be expanded. If a filter hides the parent, switch to **All chats** and **All projects**.
+
+In the parent chat, a tool card that identifies one spawned thread also offers **Open subagent chat**. If you missed a live update, reopen the parent chat to load its saved subagent activity.
+
 ## Quick chat controls
 Open Settings → Chat & navigation → Agent picker and turn on **Show control chips above the message box**. Swipe the chips sideways to see more. Tap a level to choose another, a switch such as Thinking to toggle it, or Context to inspect usage. Available chips depend on the agent and model. The sliders beside the model still open the full menu.
+
+## Chat notification sound
+Open **Settings → Notifications & alerts** and turn on **Chat notifications**. Under **Presentation**, **Notification sound** is on by default. Turn it off to keep chat alerts quiet. The two vibration switches are independent.
+
+An approval, question, completed reply or error in another chat can play a short chime. With **Banner while Nothing is open** enabled, you hear it with the banner. In the background, Android handles the notification. Opening a chat or moving an existing request to the notification shade does not play it again.
+
+If alerts stay silent, check notification volume, silent mode and Do Not Disturb. Tap **Android notification settings** on the same page to check the sound assigned to each channel. Nothing keeps your existing channel choices.
 
 ## Model, thinking, permissions and context
 Tap the model name in the composer to search models, filter providers and see usage when the provider reports it. A missing model can mean the wrong agent, provider, account or an unfinished download. If an agent is busy, it may require waiting for the reply to finish before switching.
 Tap the sliders beside the model name for thinking, effort, mode, permissions, context or prompts. Available controls depend on the agent and model. A two-way choice may be a switch. For agent setup use Settings at the bottom of this menu, equivalent to Settings → Agents → the current agent. Back returns to chat.
 Approvals apply to the requested operation. Read the target and scope before allowing anything. A model's context window is the amount of conversation it can use. A provider's usage quota is a separate limit. Compact summarizes earlier messages and can lose detail. Preserve important instructions before compacting.
+
+## Context and prompt cache
+Tap **Context** above the message box or open the sliders beside the model and choose **Context**. The latest request shows how much of the model’s window the conversation uses. A reply that made several requests can have a larger total in its footer. In Codex, **Compacting** means the summary is still being prepared. After compaction the meter may wait for another request.
+
+Choose **Prompt cache** to see reported reads and writes. When a lifetime is available, the remaining time is an estimate. Reopening the chat does not restart it. **Expiry unknown** means the agent reported cache activity without enough timing information. Some agents provide no cache report.
+
+## Antigravity Turbo and MCP tools
+In a local Antigravity chat, open the sliders and choose **Permissions** → **Turbo**. Check the host shown. **Turbo only** keeps the existing MCP rules. **Also allow all MCP tools** adds a global rule for current and future MCP tools across projects on that host. Only choose this if you trust the tools. Host and administrator restrictions can still require approval.
+
+If Turbo was already on, choose **Keep current rules** to decline the one-time offer. To review or remove a rule, open Antigravity’s **Commands & Permissions** → **Permission rules**. Leaving Turbo removes the rule Nothing added only if the grant lists are unchanged. A pre-existing or edited rule can stay active. If the hub cannot supply the full configuration, reconnect and refresh before changing permissions.
+
+## Open an Antigravity chat in a browser
+In a non-cloud Antigravity chat, open the sliders and tap **Browser**. Turn on access if needed. Choose **In the app's browser**, **In your browser** or **Copy the link**. When the agent runs on another machine, copy the link and open it on that machine. Each sign-in link works once for two minutes. If it expires, reopen **Browser** to get a fresh link. Keep the link private.
 
 ## Variables in global context
 Open Settings → Agents → Global context. Under Your context, tap Add or open an entry. Place the cursor in the title or instructions, then tap Insert variable to see built-in examples and saved variables. Tap a name to insert it or replace selected text. You can also type `{{` and start a name for suggestions.
@@ -126,6 +157,10 @@ For one agent, open its CLI settings and tap **Check for updates**. If a newer c
 If Codex runs in Termux and reports a missing `libssl.so.4` or `libcrypto.so.4`, open Settings → Agents → Codex → Account & CLI and tap **Refresh and update Codex and OpenSSL**. This requests both OpenSSL and Codex even if Codex is already current. You can also run `pkg install openssl codex` in the phone's Termux terminal.
 
 ## Sending and revisiting work
+After Send, the outgoing message and Stop can appear while the app is still preparing the request. To cancel, tap **Stop** and confirm. If preparation was cancelled before submission, check the message box for your returned draft and files. If delivery was uncertain, check the conversation before sending again.
+
+To see an image Codex inspected, expand the group of steps and then the file tool. Close either to hide the preview. Generated images remain visible on their own.
+
 Tap + and choose Camera to take a picture or Photo to pick one. Document copies a file from your phone to the agent’s machine. Wait for the upload to finish. From Files shares a reference to the original file, which the agent can read or change if it has access. You can also type @ to find a project file.
 While an answer is running, queue controls can hold a follow-up. Sending now can interrupt the current turn depending on the agent. Stop affects the running work. Review the queue separately. Use the prompt list to revisit earlier questions.
 Conversation history, model context, agent memory and project files are separate. For persistent instructions look under Settings → Agents → Global context. Agent memory and Teams member knowledge have their own scopes. Project checkpoints concern files. Before restoring one, review the affected files and preserve later work.
@@ -140,6 +175,11 @@ A skill supplies instructions. An MCP server exposes tools. A plugin can bundle 
 Type / at the start of a message. For help with the app, tap /antigem at the top of the list and enter your question. Browse the sections below for the active agent's commands, skills and app shortcuts, or continue typing a name to search across sections. Exact names appear first. Use /plu: to browse enabled Nothing plugins and their skills. Manage text expansions under Settings → Extensions → Custom commands.
 If a tool is missing, check the active agent's MCP page, whether the server is enabled and connected, and any required Android permission. Refresh tools or start a fresh chat after setup if needed. A browser tool controls the supported browser. Android Automation controls the phone through separate permissions.
 Settings → Extensions → Agent tools groups shortcuts by enabled agent. Use it to compare MCP servers, skills and supported plugins across agents. Configuring one agent does not automatically configure the rest.
+
+## Stop an Antigravity MCP server
+Open **Settings → Agents → Antigravity → MCP Servers** and turn off the server. Nothing keeps disabled global commands separately on the agent host so they can’t start another sign-in. Turn the server back on here to restore its command. **Test & Refresh** asks Antigravity to reload its servers.
+
+If a sign-in keeps opening, check that the bridge on the agent host is up to date. Also check for another copy of the server in a workspace or plugin. After active work finishes, restart the agent host’s bridge if a previous connection is still running.
 
 ## Examples of common requests
 “Where can I change Codex approvals?” For the current chat use the sliders menu and look for Permissions. For new chats open Settings → Agents → Codex → Permissions → Approvals.
@@ -169,6 +209,16 @@ Check where agents run under Settings → Connections → Where agents run. The 
 To work with an existing PC session, use Settings → Connections → Connect to PC. For terminal-only access, look for Terminal connection. For keyboard layout, extra keys and shortcuts use Settings → Terminal → Keyboard & shortcuts.
 Check Git identity and account sign-in separately. A successful sign-in does not select a repository, branch or commit author. Review the diff before committing, especially when the agent and editor have both modified a file.
 
+## Choose a Termux package mirror
+After the Termux download, open **Package mirror** on **Choose your tools**. Leave it alone to use Termux’s normal selection. To change it, select a region and choose **Automatic** for rotation within that region, or pick one server. Choose **Use for setup**, then **Upgrade and install**. If a download fails, you can change the mirror before **Retry**.
+
+Later, open **Settings → Terminal → Change package mirror** on the phone running Termux. **Current source** shows the server in use, which can change under automatic selection. **Apply & refresh** saves the choice and refreshes package lists. To restore worldwide rotation, choose **All regions** and **Automatic**. This affects Termux packages only. Bootstrap downloads, GitHub downloads, Ubuntu and remote shells use their own sources.
+
+**Test speed** is optional. It checks the listed HTTPS mirrors and samples up to three responsive ones on your current connection. Samples use up to 768 KiB plus connection overhead. **Stop** cancels the test. Choose a result yourself to use it. A test alone never changes the mirror.
+
+## Read Linux update output with TalkBack
+Open **Settings → Terminal → Update Linux system** and choose **Update**. TalkBack announces the update status. Choose **Read terminal output** to open the latest output as selectable text. Close the text view and open it again for newer lines. You can also use the terminal’s TalkBack actions menu.
+
 ## Termux package configuration prompts
 In Nothing’s built-in Termux environment, an agent or script running `pkg install -y` without terminal input uses dpkg’s default for changed configuration files. If there is no default, it keeps the current file. Explicit configuration choices take precedence.
 To review a configuration change yourself, run the install in **Terminal**. If dpkg asks which version to keep, press Enter to accept the displayed default.
@@ -189,6 +239,9 @@ For phone storage, reconnect removable drives to access their items. The phone b
 Open Settings → Device tools for ADB Connect, Android Automation, Android Development, Network Interceptor and REA. Availability depends on the build and device. ADB Connect concerns shell access. Android Automation has its own permission and setup steps. Prefer the least access required for the task.
 Android Development concerns building apps. REA handles inspection of app packages. Network Interceptor concerns traffic inspection. Captures can contain private data. Avoid asking for unredacted captures, tokens or logs.
 
+## Virtual screen and phone sleep
+Open **Settings → Device tools → Android Automation → Open virtual screen**. If Android refuses a separate display group, Nothing uses the phone’s sleep state. The virtual screen can pause when your phone sleeps, and focus or the keyboard may move to your screen.
+
 ## Network Interceptor after an update
 If you see “Unknown option: serve”, update Nothing and open Settings → Device tools → Network Interceptor. Tap Download, Start engine or Try again, whichever appears. At startup Nothing checks the engine and replaces an outdated or damaged copy. A download may require internet access. You can keep your app data.
 In Nothing's terminal, the engine command is `antigem-netcap`. Another package can provide `netcap`.
@@ -203,6 +256,12 @@ Notes and to-dos are for everyday material. Private Space has separate protectio
 ## Voice, Jarvis and Teams
 Read aloud plays an answer. Dictation turns speech into a draft. Live calls depend on agent and account support. Jarvis has separate voice, listening, wake and task preferences. When audio is missing check the relevant voice profile, quiet mode, microphone permission and playback route.
 Teams groups AI members with roles, tasks and their own conversations. Member preferences and knowledge can differ from an ordinary chat. Jarvis can coordinate tasks when its tools are configured. Never assume a task finished without a result.
+
+## Wake Jarvis with earbuds
+In **Settings → Jarvis → Wake Jarvis**, enable **Hands-free mode** and **Headset button**. Press once to talk or send. Double-tap to wake an idle Jarvis or stop an active one. Jarvis also recognizes earbuds that send **Next** for a double-tap. Another media app can receive these controls instead.
+
+## When dictation stops
+If Android can’t recognize your language, check the languages installed in your phone’s speech service. Check microphone permission and your connection, then start **Live Dictation** again. Text already visible in the draft stays there. For Jarvis, check **Listening & sending → Recognition → Language**. Turn **Hands-free mode** off and back on to retry a failed wake phrase.
 
 ## Listen to a team member’s reply
 In a group, team or side chat, tap the play icon (**Read aloud**) beside the time under a member’s reply. Use the player above the message box to pause, resume, change speed or stop. Tap the text preview to open the full-screen reader.

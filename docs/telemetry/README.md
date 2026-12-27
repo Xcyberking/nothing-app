@@ -1,6 +1,13 @@
 # Optional usage statistics for AntiGem
 
-**Proposal and service source only.** AntiGem has no client for this service. Nothing here turns on data collection. TelemetryDeck was removed in 2.0.8-beta.2. The [current privacy statement](../../README.md#privacy) still applies.
+The next official Android stable and beta releases include an optional [Kotlin client](../../analytics-core/src/main/kotlin/ai/antigem/analytics/AnalyticsManager.kt). The [production service](https://antigem-analytics.xantosh121.workers.dev/) opened on December 27, 2026 UTC. Staging remains closed. The [deployment guide](DEPLOY.md) records the setup and remaining release steps. The standard signed releases share one consent record across updates.
+
+## Which builds can report?
+
+- The official stable and beta package (`ai.antigem`) must have exactly one current signing certificate matching the SHA-256 fingerprint pinned in [AndroidAnalytics.kt](../../app/src/main/java/ai/antigem/data/analytics/AndroidAnalytics.kt). The published [stable 2.0.9](https://github.com/antigem/antigem/releases/tag/v2.0.9) and [beta 3.0.0-beta.7](https://github.com/antigem/antigem/releases/tag/v3.0.0-beta.7) APKs use this certificate. The runtime check uses Android’s [current APK signers](https://developer.android.com/reference/android/content/pm/SigningInfo#getApkContentsSigners()) on Android 9+ and the legacy signature array on older supported devices. Missing or ambiguous results disable the feature.
+- Non-alpha debug builds show the consent flow and Settings in local preview mode. Their choice has a separate file. Preview never reads an analytics identifier, opens the Cloudflare dashboard or sends requests. Deleting in preview clears only the local choice.
+- Alpha builds, other release packages and differently signed releases hide the prompt and controls and create no analytics client.
+- This is a client-side safeguard against accidental submissions from forks. The public service cannot authenticate APKs. A modified client can still submit requests directly. Review the pin and device record migration before a signing key rotation.
 
 [Rollout plan](PLAN.md) · [Service source and setup](https://github.com/antigem/analytics) · [What the server accepts](https://github.com/antigem/analytics/blob/main/docs/protocol.md)
 
@@ -8,11 +15,11 @@
 
 A GitHub download might be a new installation, a retry or an update. Someone can keep using a release for months without downloading another file. We want to know how many participating devices still open AntiGem, which versions need support and how usage changes between releases.
 
-Prospective sponsors also ask about audience size and countries. We'd like to give everyone the same dated, public statistics and explain how we counted them. Sponsors would get aggregate figures only. Participation would be voluntary and would have no effect on features.
+Prospective sponsors also ask about audience size and countries. We'd like to give everyone the same dated, public statistics and explain how we counted them. Sponsors get aggregate figures only. Participation is voluntary and has no effect on features.
 
 ## A check-in on an active day
 
-The proposed client would explain the choices before sending anything. If you agree to share activity, using the app in the foreground would trigger at most one accepted check-in per UTC day. A retry would count only once. The app would never wake up to report activity. Background services, updates and connected hosts would not count as separate users.
+Choose after Welcome on first launch or at the one-time prompt after updating. If you agree, using the main app in the foreground triggers at most one accepted check-in per UTC day. Retries count only once. The app never wakes up to report activity. Background services, updates and connected hosts do not count as separate users.
 
 | Data | Purpose |
 | --- | --- |
@@ -26,15 +33,17 @@ Only the first three fields belong in the request body. The service rejects extr
 
 ## If you decline
 
-You can use AntiGem without sharing activity. The service has an optional, separately disabled counter for **reported declines**. If a future release uses this counter, it must tell you before you choose. Explicitly declining on the initial prompt would send one empty request. The app would keep your choice locally and send no activity check-ins. Dismissing the prompt, opening the app again or turning off previously enabled telemetry would send no decline request.
+You can use AntiGem without sharing activity. The service has an optional, separately disabled counter for **reported declines**. The beta explains this before asking. Choosing **No thanks** saves the choice locally and attempts one empty request. The client never retries. Reopening the app or turning off previously enabled sharing sends no decline request.
 
-The decline request has no body, device ID, account, app version, platform or country field. Cloudflare still handles the network connection, including the IP address. The Worker skips the IP and country lookups for this route and increments one number for the UTC month. There is no individual entry to look up or delete. If the feature is off, declining sends nothing.
+After an update, Back and outside taps leave the prompt open. Closing the app without choosing leaves the decision pending. Beta 8 saved a dismissed prompt as sharing off, just like an explicit decline. Later versions preserve that setting. You can change it under **Settings → Privacy & analytics**.
+
+The decline request has no body, device ID, account, app version, platform or country field. Cloudflare still handles the network connection, including the IP address. The Worker skips the IP and country lookups for this route and increments one number for the UTC month. There is no individual entry to look up or delete. A paused Worker rejects the request. The server flags do not suppress client attempts.
 
 ## What a stable ID means for participants
 
-We want to recognize a returning app installation on the same device profile. That makes check-ins **linkable**. Hashing alone cannot make that history anonymous. The Android proposal derives a token locally from a dedicated AntiGem analytics namespace and the scoped Android ID. The raw identifier must stay on the device. No local bridge, MCP, account or Device Link credential may be used. The service applies a second, secret-keyed transformation before indexing the token.
+We want to recognize a returning app installation on the same device profile. That makes check-ins **linkable**. Hashing alone cannot make that history anonymous. On Android 8 or later, the app computes SHA-256 locally over the UTF-8 bytes of `antigem.analytics.v1`, a zero byte, the application ID, a zero byte and the lowercase scoped Android ID, in that order. The token uses lowercase hexadecimal. The raw identifier must stay on the device. No local bridge, MCP, account or Device Link credential may be used. The service applies a second, secret-keyed transformation before indexing the token.
 
-Android 8 and newer [scope Android ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID) to a device, Android user and signing key. A profile change, factory reset or a different signing key can yield a new value. A reinstall must ask for permission again, even if the token would be the same. Older Android versions and desktop need a separate decision before any client ships. The proposal does not require Google Play services.
+Android 8 and newer [scope Android ID](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID) to a device, Android user and signing key. A profile change, factory reset or a different signing key can yield a new value. A reinstall must ask for permission again, even if the token would be the same. On Android 7, the app generates a random 32-byte installation token after consent. It survives an OS upgrade but is lost on uninstall. Neither the choice nor the random token belongs in backups. Desktop integration is deferred.
 
 ## Why our own Cloudflare service?
 
@@ -50,7 +59,7 @@ Cloudflare processes the network connection, including the source IP. The Worker
 - **Reported declines** are kept as monthly totals indefinitely. Each month with responses takes one database row. There are no daily decline counts or per-device records to remove after three months. The operator can see the running month and the sum of all months.
 - **Public reports** contain totals, broad breakdowns and the reporting period. Reports can remain available indefinitely. Small groups are withheld or combined. There is no public device search, individual timeline or arbitrary combination of filters.
 
-The planned client must offer a way to stop future sends and a separate way to delete the device record. An offline deletion needs confirmation from the service. Uninstalling alone cannot request deletion. [D1 recovery copies](https://developers.cloudflare.com/d1/reference/time-travel/) can outlive a deletion. Daily statistical summaries and published reports remain. Copies downloaded by other people cannot be recalled.
+Under **Settings → Privacy & analytics**, turn off **Share usage statistics** to stop reporting or select **Delete my analytics data** to stop and erase the device record. If the service cannot confirm deletion, reconnect and repeat the action. Uninstalling alone cannot request deletion. [D1 recovery copies](https://developers.cloudflare.com/d1/reference/time-travel/) can outlive a deletion. Daily statistical summaries and published reports remain. Copies downloaded by other people cannot be recalled.
 
 ## Reading the numbers
 
@@ -64,4 +73,4 @@ A single person might decline on two installs or opt in later. Offline or blocke
 
 Public activity reports cover closed UTC days, trailing 7 and 30 days and completed calendar months. The dashboard groups or withholds cells smaller than 20. Separate country, version and platform lists prevent public filtering down to individual combinations. The operator can run exact queries over retained detail privately. Older custom periods can only give an estimated total, and only when all daily summaries exist.
 
-Before any release with check-ins or decline counting, we will update this explanation, the main README, the in-app guide and the consent screen to match what actually ships.
+Review the [release checklist](DEPLOY.md#before-releasing-the-beta) before enabling either intake route.

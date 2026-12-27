@@ -50,6 +50,7 @@ enum class SettingsSection(private val titleText: () -> String, private val subt
     CONNECTIONS({ L.cloud.agyCloudUi.connections }, { L.settings.home.connectionsHint }),
     DEVICE_TOOLS({ L.settings.home.device }, { L.settings.home.deviceHint }),
     EXTENSIONS({ L.settings.home.extensions }, { L.settings.home.extensionsHint }),
+    ANALYTICS({ L.analytics.title }, { L.analytics.hint }),
     DATA_RECOVERY({ L.settings.home.data }, { L.settings.home.dataHint }),
     ABOUT_HELP({ L.settings.home.about }, { L.settings.home.aboutHint }),
     AGENT_SELECTION({ L.settings.home.selection }, { L.settings.home.selectionHint }),

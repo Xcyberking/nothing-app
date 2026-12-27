@@ -2,7 +2,7 @@ package ai.antigem.domain.power
 
 data class PowerOptions(
     val automatic: Boolean = true,
-    val automaticMinutes: Int = 10,
+    val automaticMinutes: Int = 60,
     val manualMinutes: Int = 60,
     val keepDisplay: Boolean = true,
     val wifi: Boolean = true
