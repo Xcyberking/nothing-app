@@ -12,7 +12,7 @@ import java.security.MessageDigest
 import ai.antigem.i18n.L
 
 /**
- * Everything the home screen can open in AntiGem (a chat, a new chat, a page, a web page, a script, a finished run, the
+ * Everything the home screen can open in Nothing (a chat, a new chat, a page, a web page, a script, a finished run, the
  * voice call, Jarvis, the floating chat, the mini apps or settings) as one link: `antigem://chat/claude/<id>`,
  * `antigem://page/terminal`, … Home-screen shortcuts, the app icon's long-press menu and the widgets all open
  * [HomeLaunchActivity] with such a link; it hands the link to the right screen.
@@ -52,7 +52,7 @@ object HomeLinks {
         /** A new chat with [agent] (null: the new-chat default). */
         data class NewChat(val agent: AgentKind?) : Target
         data class OpenPage(val page: Page) : Target
-        /** A web page in AntiGem's browser. */
+        /** A web page in Nothing's browser. */
         data class Web(val url: String) : Target
         /**
          * A script of ~/.shortcuts: in a new terminal tab, or in the background (a Run with a notification at the end).

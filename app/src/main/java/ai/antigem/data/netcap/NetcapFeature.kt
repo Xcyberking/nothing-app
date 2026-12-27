@@ -110,7 +110,7 @@ object NetcapFeature {
                 .put("protocolVersion", req.optJSONObject("params")?.optString("protocolVersion")?.takeIf { it.isNotEmpty() } ?: "2025-06-18")
                 .put("capabilities", org.json.JSONObject().put("tools", org.json.JSONObject()))
                 .put("serverInfo", org.json.JSONObject().put("name", "network_mcp").put("version", "off"))
-                .put("instructions", "The Network Interceptor is turned off in AntiGem (Settings → Network Interceptor)."))
+                .put("instructions", "The Network Interceptor is turned off in Nothing (Settings → Network Interceptor)."))
             "tools/list" -> out.put("result", org.json.JSONObject().put("tools", org.json.JSONArray()))
             "ping" -> out.put("result", org.json.JSONObject())
             else -> out.put("error", org.json.JSONObject().put("code", -32601)

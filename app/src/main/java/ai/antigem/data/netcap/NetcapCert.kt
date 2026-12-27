@@ -365,7 +365,7 @@ rebind() { ns_new ${'$'}1 || return 0; ns_unbind ${'$'}1; nsenter --mount=/proc/
             version=$name
             versionCode=1
             author=AntiGem
-            description=Trusts AntiGem's Network Interceptor certificate ($name) as a system certificate after every boot. Remove it in your root manager or in AntiGem (Settings > Network Interceptor > Certificate).
+            description=Trusts AntiGem's Network Interceptor certificate ($name) as a system certificate after every boot. Remove it in your root manager or in Nothing (Settings > Network Interceptor > Certificate).
         """.trimIndent() + "\n"
         // Early, before zygote starts (like ProxyPin's module): Android 14+ reads the Conscrypt APEX store, so bind a
         // copy of it with our certificate over it in init's view; zygote and every app started later inherit it.

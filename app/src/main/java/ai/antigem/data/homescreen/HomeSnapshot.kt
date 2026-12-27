@@ -59,7 +59,7 @@ data class HomeData(
     /** The new-chat default (AgentKind name). */
     val defaultAgent: String? = null,
     val savedAt: Long = 0L,
-    /** The app has written this at least once (false: the widgets ask to open AntiGem once). */
+    /** The app has written this at least once (false: the widgets ask to open Nothing once). */
     val loaded: Boolean = false
 ) {
     val enabledAgents: List<AgentKind> get() = agents.mapNotNull { a -> AgentKind.entries.firstOrNull { it.name == a } }

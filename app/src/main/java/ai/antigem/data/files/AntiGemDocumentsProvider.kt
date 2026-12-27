@@ -671,7 +671,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
     /** A new name (create / rename) that is a dot file while those are switched off. */
     private fun requireVisibleName(name: String) {
         if (name.startsWith(".") && !isHiddenShown(ctx())) {
-            throw SecurityException("Dot files are off in AntiGem (Settings → Files in other apps → Show hidden folders)")
+            throw SecurityException("Dot files are off in Nothing (Settings → Files in other apps → Show hidden folders)")
         }
     }
 
@@ -824,7 +824,7 @@ class AntiGemDocumentsProvider : DocumentsProvider() {
     }
 
     private fun chroot(): Chroot =
-        chrootOrNull(ctx()) ?: throw FileNotFoundException("The Ubuntu chroot is not set up in AntiGem (or hidden in its settings)")
+        chrootOrNull(ctx()) ?: throw FileNotFoundException("The Ubuntu chroot is not set up in Nothing (or hidden in its settings)")
 
     /** The Linux path of a chroot document; only the home folder and what is below it. */
     private fun chrootPath(documentId: String, ch: Chroot): String {

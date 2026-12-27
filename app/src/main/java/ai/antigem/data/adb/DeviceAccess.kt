@@ -90,7 +90,7 @@ object DeviceAccess {
         }
     }
 
-    const val ADB_NOT_READY = "ADB is not connected. Ask the user to open AntiGem → Settings → ADB Connect and connect " +
+    const val ADB_NOT_READY = "ADB is not connected. Ask the user to open Nothing → Settings → ADB Connect and connect " +
         "(pair once, with Wireless debugging on), or to pick Shizuku or Root there."
 
     /** A short description of what the picked mode is, for status output. */

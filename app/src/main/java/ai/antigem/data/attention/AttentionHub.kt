@@ -307,7 +307,7 @@ object AttentionHub {
         return ai.antigem.data.jarvis.JarvisDriver.send(chatId, text)
     }
 
-    /** Opens the chat in AntiGem (the app is in front). */
+    /** Opens the chat in Nothing (the app is in front). */
     fun openInApp(chatId: String, agent: AgentKind) {
         val vm = ai.antigem.ui.chat.ChatViewModelHolder.peek() ?: return
         vm.requestViewMode("CHAT")
