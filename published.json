@@ -1,22 +1,28 @@
 {
-  "version_code": 183,
-  "version_name": "4.2.0",
+  "version_code": 184,
+  "version_name": "4.3.0",
   "min_supported_version_code": 1,
   "is_critical": false,
-  "published_at": "2026-12-27T14:38:01Z",
+  "published_at": "2026-12-27T18:30:37Z",
   "changelog": [
-    "Security & Play Protect cleanup: removed high-risk optional manifest declarations (Accessibility Service, Device Admin, WRITE_SECURE_SETTINGS, and REQUEST_DELETE_PACKAGES) to minimize false-positive warnings during sideload installation",
-    "All core features preserved: 5 AI coding agents, Termux Linux terminal, /host hosting command, code editor, Git, agent-controlled browser, MCP servers, mini apps, 12 built-in animated pets, curated flagship themes, cinematic loading animation, and Jarvis voice",
-    "Android 9–16 support, RSA-4096 v3 signing, 16 KB page alignment, Official Website, and live in-app updates"
+    "Merged latest upstream v3.0.0-beta.8 features & bug fixes into Nothing v4.3.0 (keeping all Nothing branding, pets, themes, splash, /host, website & Play Protect cleanup)",
+    "Codex subagents in sidebar: expand a Codex chat to see and open subagent chats directly from their tool cards, plus compaction status and inspected image previews",
+    "Context & Prompt cache meter above the message box or beside the model (usage, cache reads/writes, estimated time remaining)",
+    "Faster outgoing message & Stop feedback while preparing requests (cancelling restores your draft and attachments)",
+    "Termux package mirror picker: test speeds and choose a mirror or region during setup, retries, or in Settings → Terminal → Change package mirror",
+    "Chat notification sound toggle (chime on by default; turn off sound while keeping vibration in Settings → Notifications & alerts)",
+    "Improved Antigravity chat recovery, 2-minute single-use browser sign-in link, Turbo MCP tool permission choices, and disabled MCP command fix",
+    "Fixed repeated dictation retries, background mic use, earbuds double-tap to wake Jarvis, TalkBack Linux update announcements, Read terminal output, virtual screen startup, and privacy dialog back-button fix",
+    "Includes all Nothing exclusives: 12 built-in animated pets (Nova, Panda, Shiba, Astro + more), Nothing Obsidian + 8 flagship themes, cinematic loading animation, /host Termux hosting command, Official Website, and RSA-4096 v3 signing for Android 9–16"
   ],
   "assets": {
-    "Nothing-v4.2.0.apk": {
-      "size": 57113789,
-      "sha256": "3881f878830c56b1e295cda081f4676c8a8ca3a2a9f8eddfa130b34472583713"
+    "Nothing-v4.3.0.apk": {
+      "size": 57351616,
+      "sha256": "12e35e7afb7a20254d0f5a06b22e4619629749c29746511cd233f171e0a3ea79"
     },
-    "Nothing-v4.2.0-chroot.apk": {
-      "size": 57113789,
-      "sha256": "3881f878830c56b1e295cda081f4676c8a8ca3a2a9f8eddfa130b34472583713"
+    "Nothing-v4.3.0-chroot.apk": {
+      "size": 57351616,
+      "sha256": "12e35e7afb7a20254d0f5a06b22e4619629749c29746511cd233f171e0a3ea79"
     }
   }
 }
