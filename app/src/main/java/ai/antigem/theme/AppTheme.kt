@@ -321,9 +321,40 @@ object ThemeTokens {
 /** The themes that come with the app. */
 object BuiltInThemes {
     const val LIGHT_DEFAULT = "antigem_light"
-    const val DARK_DEFAULT = "discord"
-    /** The original AntiGem dark look (no longer the default; the id stays so a saved choice still finds it). */
+    const val DARK_DEFAULT = "nothing_obsidian"
+    /** The original dark look (kept so saved choices still resolve). */
     private const val ANTIGEM_DARK = "antigem_dark"
+
+    /** Signature Nothing Obsidian OLED dark theme with precision crimson accents. */
+    private fun nothingObsidian(): AppTheme {
+        val m = mutableMapOf(
+            "background" to 0xFF09090C, "surface" to 0xFF0E0E13, "card" to 0xFF14141B, "surface_variant" to 0xFF1D1D26,
+            "on_background" to 0xFFF4F4F7, "on_surface" to 0xFFF4F4F7, "on_surface_variant" to 0xFF9C9CAA, "text_secondary" to 0xFF9C9CAA,
+            "primary" to 0xFFFF2E2E, "on_primary" to 0xFFFFFFFF, "primary_container" to 0xFF3B1416, "on_primary_container" to 0xFFFFD6D6,
+            "secondary" to 0xFFE8E8EE, "on_secondary" to 0xFF09090C, "secondary_container" to 0xFF23232C, "on_secondary_container" to 0xFFF4F4F7,
+            "tertiary" to 0xFFFF6B6B, "on_tertiary" to 0xFF09090C,
+            "accent_alt" to 0xFFE8E8EE, "inverse_primary" to 0xFFFF5252,
+            "outline" to 0xFF343440, "outline_variant" to 0xFF24242E, "border" to 0xFF24242E, "fill" to 0xFF1B1B24,
+            "user_bubble" to 0xFF1E1E28, "thinking_bg" to 0xFF121218,
+            "success" to 0xFF34D399, "warning" to 0xFFFBBF24, "danger" to 0xFFFF3B3B, "info" to 0xFF7DD3FC,
+            "error" to 0xFFE52828, "on_error" to 0xFFFFFFFF,
+            "code_bg" to 0xFF0B0B0F, "code_text" to 0xFFF0F0F5,
+            "editor_bg" to 0xFF0B0B0F, "editor_panel" to 0xFF111117, "editor_text" to 0xFFF0F0F5, "editor_muted" to 0xFF6B6B7A,
+            "editor_border" to 0xFF22222B, "editor_selection" to 0xFF3D191B, "editor_line" to 0xFF14141C,
+            "terminal_bg" to 0xFF070709, "terminal_fg" to 0xFFF4F4F7, "terminal_cursor" to 0xFFFF2E2E
+        )
+        val syn = listOf(0xFFFF6B6B, 0xFFE5E7EB, 0xFF86EFAC, 0xFFFCD34D, 0xFF6B7280, 0xFF93C5FD, 0xFFFCA5A5, 0xFFA1A1AA)
+        syntaxKeys.zip(syn).forEach { (k, v) -> m[k] = v }
+        listOf(
+            0xFF14141B, 0xFFFF3B3B, 0xFF34D399, 0xFFFBBF24, 0xFF60A5FA, 0xFFE879F9, 0xFF22D3EE, 0xFFE4E4E7,
+            0xFF52525B, 0xFFFF6B6B, 0xFF6EE7B7, 0xFFFDE68A, 0xFF93C5FD, 0xFFF0ABFC, 0xFF67E8F9, 0xFFFFFFFF
+        ).forEachIndexed { i, v -> m["ansi_$i"] = v }
+        return AppTheme(
+            id = DARK_DEFAULT, name = "Nothing Obsidian", dark = true, builtIn = true,
+            about = "Matte OLED obsidian with machined silver typography and precision Nothing Red accents.",
+            colors = m
+        )
+    }
 
     /** How many themes at the top of each side's list are marked as recommended (the first is the default). */
     const val RECOMMENDED_COUNT = 3
@@ -522,7 +553,8 @@ object BuiltInThemes {
                 0xFFFDF6E3, 0xFFFDF6E3, 0xFFFFFBEF, 0xFFEEE8D5, 0xFF073642, 0xFF586E75,
                 0xFF268BD2, 0xFF2AA198, 0xFF6C71C4, 0xFF859900, 0xFFB58900, 0xFFDC322F, 0xFF268BD2,
                 0xFF002B36, listOf(0xFF859900, 0xFFB58900, 0xFF2AA198, 0xFFD33682, 0xFF657B83, 0xFF268BD2, 0xFFCB4B16, 0xFF93A1A1)),
-            // dark: the same
+            // dark: Nothing Obsidian flagship OLED theme first
+            nothingObsidian(),
             discord(),
             seeded("obsidian", L.theme.appTheme.obsidian, L.theme.appTheme.refinedDeepBlackWithLayeredSurfaces, true,
                 0xFF0D0E12, 0xFF0D0E12, 0xFF16181D, 0xFF1F2229, 0xFFECEDF0, 0xFF9297A3,
@@ -686,7 +718,7 @@ object BuiltInThemes {
     }
 
     private val fallbackLight by lazy { antigem(false) }
-    private val fallbackDark by lazy { discord() }
+    private val fallbackDark by lazy { nothingObsidian() }
     fun default(dark: Boolean): AppTheme = if (dark) fallbackDark else fallbackLight
 
     /**

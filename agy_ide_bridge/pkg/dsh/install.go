@@ -104,7 +104,7 @@ func (m *Manager) install(ctx context.Context, j *installJob) error {
 		j.logf("DeepSeek Harness %s was installed with npm, which keeps a copy of a library under every package that "+
 			"pins another version of it (slower start, more storage): installing it again with pnpm.", cur)
 	} else if cur != "" {
-		j.logf("Installed: DeepSeek Harness %s. Installing %s, the version AntiGem supports.", cur, pinnedDshVersion)
+		j.logf("Installed: DeepSeek Harness %s. Installing %s, the version Nothing supports.", cur, pinnedDshVersion)
 	}
 	if err := m.checkSpace(); err != nil {
 		return err
@@ -514,7 +514,7 @@ func (f androidFix) apply(pkgDir string) error {
 	}
 	got, want := exportedNames(string(b)), exportedNames(f.content)
 	if strings.Join(got, ",") != strings.Join(want, ",") {
-		return fmt.Errorf("%s/%s changed: it exports [%s], AntiGem's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
+		return fmt.Errorf("%s/%s changed: it exports [%s], Nothing's replacement [%s]", f.pkg, f.file, strings.Join(got, ", "), strings.Join(want, ", "))
 	}
 	return writeFileAtomic(path, []byte(f.content), 0o644)
 }
@@ -652,7 +652,7 @@ func linkRipgrep(dir, rg string) error {
 	manifest, _ := json.MarshalIndent(map[string]string{
 		"name":        "@vscode/" + name,
 		"version":     version,
-		"description": "Termux's ripgrep for DeepSeek Harness (written by AntiGem's bridge)",
+		"description": "Termux's ripgrep for DeepSeek Harness (written by Nothing's bridge)",
 	}, "", "  ")
 	if err := os.WriteFile(filepath.Join(pkgDir, "package.json"), append(manifest, '\n'), 0o644); err != nil {
 		return err

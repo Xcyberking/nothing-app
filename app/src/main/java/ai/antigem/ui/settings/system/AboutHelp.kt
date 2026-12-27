@@ -161,6 +161,8 @@ internal fun AppInformation() {
                 fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
             SettingsDetailRow(details.applicationId, BuildConfig.APPLICATION_ID,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.applicationId))
+            SettingsDetailRow("Edition", "Nothing Obsidian · Android 9–16")
+            SettingsDetailRow("Maintainer", "Xcyberking")
             SettingsDetailRow(details.buildType, BuildConfig.BUILD_TYPE.uppercase(),
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.buildType))
             val variant = when {

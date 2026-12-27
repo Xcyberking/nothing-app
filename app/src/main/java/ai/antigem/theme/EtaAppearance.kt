@@ -30,7 +30,7 @@ internal enum class Palette(val style: ThemePaletteStyle) {
 
 internal enum class Accent(val seed: Color?) {
     SYSTEM(null), BLUE(Color(0xFF4285F4)), PURPLE(Color(0xFF7C4DFF)), PINK(Color(0xFFE91E63)),
-    RED(Color(0xFFEA4335)), ORANGE(Color(0xFFFF5722)), YELLOW(Color(0xFFFBBC04)),
+    RED(Color(0xFFFF2E2E)), ORANGE(Color(0xFFFF5722)), YELLOW(Color(0xFFFBBC04)),
     GREEN(Color(0xFF34A853)), TEAL(Color(0xFF00BCD4))
 }
 
@@ -113,9 +113,9 @@ internal fun buildBaseScheme(
 internal fun Colors.homeChat(appearance: EtaAppearance, dark: Boolean): Colors = when {
     !dark -> copy(surfaceVariant = if (appearance.monet) surfaceContainer else Color(0xFFF3F3F3))
     !appearance.monet && surface.luminance() <= .004f -> copy(
-        surface = Color(0xFF141414), background = Color(0xFF141414), surfaceVariant = Color(0xFF1C1C1C),
-        onSurfaceVariantSummary = onSurface.copy(alpha = .65f),
-        onSurfaceVariantActions = onSurface.copy(alpha = .48f)
+        surface = Color(0xFF0B0B0F), background = Color(0xFF09090C), surfaceVariant = Color(0xFF16161C),
+        onSurfaceVariantSummary = onSurface.copy(alpha = .68f),
+        onSurfaceVariantActions = onSurface.copy(alpha = .50f)
     )
     appearance.monet && appearance.pureBlack -> copy(
         background = Color.Black, surface = Color.Black, surfaceVariant = lerp(Color.Black, surfaceContainer, .75f)

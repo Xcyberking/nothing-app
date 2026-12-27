@@ -89,15 +89,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: "Nothing v${{ steps.version.outputs.version }} — Android 9–16 (Build #${{ github.run_number }})"
+          name: "Nothing v${{ steps.version.outputs.version }} — Flagship Release (Build #${{ github.run_number }})"
           body: |
-            **Nothing** (`io.nothing`) — Signed Release APK for **Android 9 (API 28) through Android 16 (API 36)**, `arm64`.
+            **Nothing v${{ steps.version.outputs.version }}** (`io.nothing`) — Flagship Signed Release APK for **Android 9 (API 28) through Android 16 (API 36)**, `arm64`.
 
-            - Signed with dedicated **RSA-4096** release key (**APK Signature Scheme v1 + v2 + v3** enabled)
-            - `minSdk = 28` (Android 9), `targetSdk = 28` (required for Termux / AI CLI binary execution on Android 10–16)
-            - Removed deprecated `android:sharedUserId` for clean Android 9–16 installation
-            - Verified 16 KB page alignment & 4-byte `resources.arsc` alignment
-            - **All features bundled:** Antigravity / Claude Code / OpenCode / Codex / DeepSeek Harness, Termux Linux terminal, code editor, Git client, built-in browser, MCP servers, plugins, mini apps, checkpoints, themes, Netcap engine, Ubuntu chroot bridge, and Jarvis voice.
+            ### What's New
+            - **Nothing Obsidian OLED theme** — deep matte black (`#09090C`), elevated slate cards, hairline borders, and precision Nothing Red (`#FF2E2E`) accents
+            - **Complete Nothing branding** — custom dot-ring icon, animated splash & wordmark, drawer, widgets, exports (`Download/Nothing`), Space Manager, About screen, README & in-app strings
+            - **Permanent RSA-4096 signing** (`APK Signature Scheme v3`) + verified 16 KB page alignment
+            - **All features bundled** — 5 AI coding agents (`Antigravity`, `Claude Code`, `OpenCode`, `Codex`, `DeepSeek Harness`), Termux Linux terminal, code editor, Git client, agent-controlled browser, MCP servers, plugins, mini apps, checkpoints, Netcap engine, Ubuntu chroot bridge, and Jarvis voice.
           prerelease: false
           make_latest: true
           files: output/Nothing-v*.apk

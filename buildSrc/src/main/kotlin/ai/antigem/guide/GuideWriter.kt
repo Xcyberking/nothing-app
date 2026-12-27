@@ -87,7 +87,7 @@ object GuideWriter {
             }
         }
         val settings = buildString {
-            appendLine("# AntiGem $version · Settings")
+            appendLine("# Nothing $version · Settings")
             appendLine("English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.")
             appendLine("Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.")
             for ((key, info) in entries.entries.sortedBy { it.value.first }) {

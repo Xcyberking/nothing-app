@@ -97,9 +97,9 @@ func manifestFor(doc map[string]interface{}, current []string, web bool) map[str
 const profileWorkspaceYAML = "packages:\n  - .\n\nnodeLinker: hoisted\nautoInstallPeers: false\n"
 
 const profileRootYAML = "# dsh profile root — an empty entry list. The tree is composed as patches: each bundle in package.json's\n" +
-	"# dsh.profile.bundles, then cordis.patch.yml, then the --patch overlays (AntiGem's bridge adds one on every start).\n[]\n"
+	"# dsh.profile.bundles, then cordis.patch.yml, then the --patch overlays (Nothing's bridge adds one on every start).\n[]\n"
 
-const profileUserYAML = "# AntiGem's dsh profile: your own patch layer (dsh's plugin manager also records plugin on/off states here).\n[]\n"
+const profileUserYAML = "# Nothing's dsh profile: your own patch layer (dsh's plugin manager also records plugin on/off states here).\n[]\n"
 
 // ensureProfile writes the profile before a dsh start: the missing files, the bridge's bundles in package.json, and,
 // with browser access on, the chat-link plugin.
@@ -162,7 +162,7 @@ const webLinkManifest = `{
   "name": "antigem-dsh-web",
   "version": "1.0.0",
   "private": true,
-  "description": "Written by AntiGem's bridge: opens the chat named in the link the app opens",
+  "description": "Written by Nothing's bridge: opens the chat named in the link the app opens",
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -178,13 +178,13 @@ const webLinkManifest = `{
 }
 `
 
-const webLinkServerJS = `// Written by AntiGem's bridge: the node half of the chat-link plugin (the browser half is client.js).
+const webLinkServerJS = `// Written by Nothing's bridge: the node half of the chat-link plugin (the browser half is client.js).
 export const name = "antigem-dsh-web";
 export function apply() {}
 `
 
 const webLinkClientJS = `window.__ModuleLoader__.load({id:"antigem-dsh-web",factory:require=>{var module={exports:{}};var exports=module.exports;
-// Written by AntiGem's bridge: open the chat the link names (#antigem-session=<id>). The UI restores the chat it showed
+// Written by Nothing's bridge: open the chat the link names (#antigem-session=<id>). The UI restores the chat it showed
 // last (its saved selection) once its lists load: the selection is set to this chat first, so that restore opens it;
 // when the restore already ran, the chat is opened directly once the list knows it.
 const inject=["uiWorkspace","sessions"];
