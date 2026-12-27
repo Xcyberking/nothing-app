@@ -1,0 +1,71 @@
+name: Build Nothing APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-nothing-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Fetch Termux build submodules
+        run: git submodule update --init --depth 1 termux-am termux-terminal-emulator
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'agy_ide_bridge/go.mod'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Parse version
+        id: version
+        run: |
+          VERSION_NAME=$(python3 scripts/release_version.py name)
+          echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "tag=nothing-v$VERSION_NAME-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Nothing APK (all features, arm64)
+        run: |
+          chmod +x gradlew scripts/build_all_apks.sh
+          ./scripts/build_all_apks.sh --app-id io.nothing --app-name "Nothing"
+          ls -lh output/
+          mv "output/AntiGem-v${{ steps.version.outputs.version }}-debug.apk" "output/Nothing-v${{ steps.version.outputs.version }}.apk"
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nothing-arm64-APK
+          path: output/Nothing-v*.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "Nothing v${{ steps.version.outputs.version }} (Build #${{ github.run_number }})"
+          body: |
+            **Nothing** (`io.nothing`) — Full-featured AI Coding Workspace APK for Android (arm64).
+
+            Includes all features: Antigravity / Claude Code / OpenCode / Codex / DeepSeek Harness agents, built-in Termux Linux terminal, code editor, Git client, agent-controlled browser, MCP servers, plugins, mini apps, checkpoints, themes, Netcap engine, Ubuntu chroot bridge, and Jarvis voice.
+          prerelease: false
+          make_latest: true
+          files: output/Nothing-v*.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
