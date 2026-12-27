@@ -3,7 +3,7 @@
   "version_name": "4.0.1",
   "min_supported_version_code": 1,
   "is_critical": false,
-  "published_at": "2026-12-27T11:24:28Z",
+  "published_at": "2026-12-27T11:24:27Z",
   "changelog": [
     "Added the new Official Nothing Website hosted on GitHub Pages directly in Settings → About (https://xcyberking.github.io/nothing-app/)",
     "Removed the old third-party community link from About and replaced all links with Xcyberking's Nothing site, repository, and releases",
