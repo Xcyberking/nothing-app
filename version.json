@@ -1,16 +1,11 @@
 {
-  "version_code": 180,
-  "version_name": "4.0.0",
+  "version_code": 181,
+  "version_name": "4.0.1",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Nothing v4.0.0 — first flagship stable release built for Android 9 through Android 16 (arm64)",
-    "New signature Nothing Obsidian OLED dark theme with deep matte black surfaces (#09090C), crisp elevated cards, hairline borders, and Nothing Red (#FF2E2E) precision accents",
-    "Complete Nothing brand identity across launcher icons, animated splash screen, wordmark, notifications, drawer, widgets, exports (Download/Nothing), Space Manager, and About screen",
-    "Full suite of 5 AI coding agents built in: Antigravity, Claude Code, OpenCode, Codex, and DeepSeek Harness",
-    "Bundled Linux terminal (Termux), code editor, Git client, agent-controlled browser, MCP servers, plugins, mini apps, checkpoints, Netcap engine, Ubuntu chroot bridge, and Jarvis voice",
-    "Signed with permanent RSA-4096 release key (APK Signature Scheme v3) and verified 16 KB page-size alignment for smooth installation and upgrades",
-    "Re-targeted all updater, issue, changelog, and repository links to Xcyberking/nothing-app and disabled third-party donation prompts",
-    "Added Android 9–16 compatibility optimizations and removed deprecated sharedUserId manifest configuration"
+    "Added the new Official Nothing Website hosted on GitHub Pages directly in Settings → About (https://xcyberking.github.io/nothing-app/)",
+    "Removed the old third-party community link from About and replaced all links with Xcyberking's Nothing site, repository, and releases",
+    "Nothing Obsidian OLED dark theme, RSA-4096 v3 signing, 16 KB page alignment, Android 9–16 support, and all 5 AI coding agents included"
   ]
 }

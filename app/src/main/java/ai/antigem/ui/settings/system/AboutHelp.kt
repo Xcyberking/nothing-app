@@ -204,11 +204,11 @@ internal fun AppInformation() {
             SettingsDetailRow(details.nativeArchitecture, Build.SUPPORTED_ABIS.firstOrNull() ?: BuildConfig.TARGET_ABI,
                 Modifier.searchableSetting(SettingsSection.ABOUT, L.settings.dialog.nativeArchitecture, keywords = "cpu abi"))
         }
-        SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.resourcesRepository, keywords = "discord github community links help") {
+        SearchableSetting(SettingsSection.ABOUT, L.settings.dialog.resourcesRepository, keywords = "website github links help nothing") {
             Column {
                 SettingsGroupLabel(details.resourcesRepository)
                 SettingsRowGroup(listOf(
-                    link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Forum),
+                    link(details.discordCommunity, stringResource(R.string.discord_invite_url), Icons.Outlined.Language),
                     link(details.githubRepository, "https://github.com/Xcyberking/nothing-app", Icons.Outlined.Code),
                     link(details.releaseChangelogs, "https://github.com/Xcyberking/nothing-app/releases", Icons.Outlined.History)
                 ))
