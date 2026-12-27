@@ -83,7 +83,7 @@ android {
     defaultConfig {
         applicationId = releaseConfig.appId("release")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        minSdk = 24
+        minSdk = 28
         targetSdk = 28
         versionCode = releaseConfig.versionCode
         versionName = releaseConfig.versionName
@@ -111,9 +111,12 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("release.jks")
-            storePassword = "123456"
-            keyAlias = "antigem"
-            keyPassword = "123456"
+            storePassword = System.getenv("NOTHING_KEYSTORE_PASS") ?: "123456"
+            keyAlias = System.getenv("NOTHING_KEY_ALIAS") ?: "nothing"
+            keyPassword = System.getenv("NOTHING_KEYSTORE_PASS") ?: "123456"
+            enableV1Signing = true
+            enableV2Signing = true
+            enableV3Signing = true
         }
     }
 

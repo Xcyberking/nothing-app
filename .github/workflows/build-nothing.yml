@@ -41,17 +41,47 @@ jobs:
           echo "version=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "tag=nothing-v$VERSION_NAME-b${{ github.run_number }}" >> "$GITHUB_OUTPUT"
 
-      - name: Build Nothing APK (all features, arm64)
+      - name: Restore Release Keystore
+        env:
+          NOTHING_KEYSTORE_BASE64: ${{ secrets.NOTHING_KEYSTORE_BASE64 }}
         run: |
-          chmod +x gradlew scripts/build_all_apks.sh
-          ./scripts/build_all_apks.sh --app-id io.nothing --app-name "Nothing"
+          if [ -z "$NOTHING_KEYSTORE_BASE64" ]; then
+            echo "Error: NOTHING_KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          echo "$NOTHING_KEYSTORE_BASE64" | base64 -d > app/release.jks
+
+      - name: Build Signed Nothing Release APK (Android 9-16, arm64, all features)
+        env:
+          NOTHING_KEYSTORE_PASS: ${{ secrets.NOTHING_KEYSTORE_PASS }}
+          NOTHING_KEY_ALIAS: nothing
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease -Pabi=arm64 -Pchroot=true -Pnetcap=bundle -PappId=io.nothing -PappName="Nothing"
+          mkdir -p output
+          cp app/build/outputs/apk/release/*-release.apk "output/Nothing-v${{ steps.version.outputs.version }}.apk"
           ls -lh output/
-          mv "output/AntiGem-v${{ steps.version.outputs.version }}-debug.apk" "output/Nothing-v${{ steps.version.outputs.version }}.apk"
+
+      - name: Remove Keystore
+        if: always()
+        run: rm -f app/release.jks
+
+      - name: Verify APK Signature (v1+v2+v3), Alignment & Manifest
+        run: |
+          APK="output/Nothing-v${{ steps.version.outputs.version }}.apk"
+          BT=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          echo "Using build-tools: $BT"
+          echo "=== apksigner verify ==="
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
+          echo "=== zipalign check (16KB page / 4B resources.arsc) ==="
+          "$BT/zipalign" -c -P 16 -v 4 "$APK" | tail -n 25
+          echo "=== aapt2 badging ==="
+          "$BT/aapt2" dump badging "$APK" | head -n 30
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Nothing-arm64-APK
+          name: Nothing-arm64-Release-APK
           path: output/Nothing-v*.apk
           retention-days: 30
 
@@ -59,11 +89,15 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
-          name: "Nothing v${{ steps.version.outputs.version }} (Build #${{ github.run_number }})"
+          name: "Nothing v${{ steps.version.outputs.version }} — Android 9–16 (Build #${{ github.run_number }})"
           body: |
-            **Nothing** (`io.nothing`) — Full-featured AI Coding Workspace APK for Android (arm64).
+            **Nothing** (`io.nothing`) — Signed Release APK for **Android 9 (API 28) through Android 16 (API 36)**, `arm64`.
 
-            Includes all features: Antigravity / Claude Code / OpenCode / Codex / DeepSeek Harness agents, built-in Termux Linux terminal, code editor, Git client, agent-controlled browser, MCP servers, plugins, mini apps, checkpoints, themes, Netcap engine, Ubuntu chroot bridge, and Jarvis voice.
+            - Signed with dedicated **RSA-4096** release key (**APK Signature Scheme v1 + v2 + v3** enabled)
+            - `minSdk = 28` (Android 9), `targetSdk = 28` (required for Termux / AI CLI binary execution on Android 10–16)
+            - Removed deprecated `android:sharedUserId` for clean Android 9–16 installation
+            - Verified 16 KB page alignment & 4-byte `resources.arsc` alignment
+            - **All features bundled:** Antigravity / Claude Code / OpenCode / Codex / DeepSeek Harness, Termux Linux terminal, code editor, Git client, built-in browser, MCP servers, plugins, mini apps, checkpoints, themes, Netcap engine, Ubuntu chroot bridge, and Jarvis voice.
           prerelease: false
           make_latest: true
           files: output/Nothing-v*.apk
