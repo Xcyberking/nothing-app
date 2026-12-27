@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nothing — AI Coding Workspace for Android</title>
+  <meta name="description" content="Nothing by Xcyberking: Run 5 AI coding agents, a real Linux terminal, code editor, Git client and agent-controlled browser in one Android app (Android 9–16)." />
+  <meta name="theme-color" content="#08080A" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <style>
+    :root {
+      --bg: #08080A;
+      --surface: #101015;
+      --card: #14141B;
+      --card-hover: #191922;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F4F7;
+      --muted: #9A9AA8;
+      --dim: #666674;
+      --red: #FF2E2E;
+      --red-soft: rgba(255, 46, 46, 0.12);
+      --green: #34D399;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(255, 46, 46, 0.14), transparent 46%),
+        radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 26px 26px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(8, 8, 10, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      font-size: 0.95rem;
+    }
+
+    .brand img { width: 28px; height: 28px; border-radius: 7px; }
+    .dot { color: var(--red); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--text);
+      color: #08080A !important;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 72px 0 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-emblem {
+      width: 96px;
+      height: 96px;
+      border-radius: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-strong);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 12px var(--red);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      max-width: 820px;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: clamp(1rem, 2.2vw, 1.18rem);
+      color: var(--muted);
+      max-width: 640px;
+      margin-bottom: 34px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 10px 30px rgba(255, 46, 46, 0.28);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255, 46, 46, 0.38); }
+
+    .btn-secondary {
+      background: var(--card);
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:hover { background: var(--card-hover); transform: translateY(-2px); }
+
+    .meta-line {
+      margin-top: 16px;
+      font-size: 0.82rem;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 34px 0 64px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Section */
+    section { padding: 36px 0; }
+
+    .section-head {
+      margin-bottom: 24px;
+    }
+    .section-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .section-head h2 {
+      font-size: clamp(1.55rem, 3.5vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .section-head p {
+      color: var(--muted);
+      margin-top: 6px;
+      max-width: 600px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-badge {
+      display: inline-block;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Terminal Architecture */
+    .terminal {
+      background: #070709;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .terminal-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      font-size: 0.78rem;
+      color: var(--dim);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .t-dot { width: 10px; height: 10px; border-radius: 50%; background: #2D2D36; }
+    .t-dot.red { background: var(--red); }
+    .terminal pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #D4D4DC;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* Changelog */
+    .changelog {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .changelog ul {
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .changelog li {
+      position: relative;
+      padding-left: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .changelog li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 72px;
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--dim);
+      font-size: 0.84rem;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 720px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .nav-links .hide-sm { display: none; }
+      .hero { padding: 48px 0 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#top">
+        <img src="icon.svg" alt="Nothing" />
+        <span>NOTHING<span class="dot">.</span></span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-sm" href="#agents">Agents</a>
+        <a class="hide-sm" href="#features">Features</a>
+        <a class="hide-sm" href="#changelog">Changelog</a>
+        <a href="https://github.com/Xcyberking/nothing-app" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-cta" id="nav-dl" href="https://github.com/Xcyberking/nothing-app/releases/latest">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <img class="hero-emblem" src="icon.svg" alt="Nothing app icon" />
+      <div class="pill">
+        <span class="pulse-dot"></span>
+        <span id="version-pill">v4.0.0 · Flagship Release</span>
+      </div>
+      <h1>A complete AI coding workspace in your pocket<span class="dot">.</span></h1>
+      <p>
+        Run 5 real CLI coding agents, a native Termux Linux terminal, code editor, Git client, and an agent-controlled browser — crafted in matte OLED Obsidian for Android 9 through Android 16.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" id="hero-dl" href="https://github.com/Xcyberking/nothing-app/releases/latest">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="hero-dl-label">Download APK</span>
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/Xcyberking/nothing-app" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          View Source
+        </a>
+      </div>
+      <div class="meta-line" id="apk-meta">io.nothing · arm64-v8a · Android 9–16 · RSA-4096 Signed</div>
+    </section>
+
+    <div class="stats">
+      <div class="stat"><strong>5</strong><span>AI Coding Agents</span></div>
+      <div class="stat"><strong>9 – 16</strong><span>Android Support</span></div>
+      <div class="stat"><strong>RSA-4096</strong><span>V3 Verified Key</span></div>
+      <div class="stat"><strong>16 KB</strong><span>Page Aligned</span></div>
+    </div>
+
+    <section id="agents">
+      <div class="section-head">
+        <span class="section-tag">Unified Multi-Agent Chat</span>
+        <h2>Five real coding agents. One clean interface.</h2>
+        <p>Streaming replies, structured tool cards, live diffs, approvals, subagents and plan mode — no raw terminal clutter.</p>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div class="card-badge">▲</div>
+          <h3>Antigravity</h3>
+          <p>Google's <code>agy</code> CLI with live quota tracking, security presets and cloud sessions.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">✦</div>
+          <h3>Claude Code</h3>
+          <p>Anthropic's <code>claude</code> CLI with account login or custom OpenRouter, DeepSeek and GLM keys.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">◎</div>
+          <h3>OpenCode</h3>
+          <p>Open-source agent supporting 200+ providers, local Ollama/LM Studio models and free tiers.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">⬡</div>
+          <h3>Codex</h3>
+          <p>OpenAI's <code>codex</code> CLI with plan mode, <code>/review</code>, and queued follow-up prompts.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">◆</div>
+          <h3>DeepSeek Harness</h3>
+          <p><code>dsh</code> with 24 built-in providers or any custom OpenAI, Anthropic or Gemini endpoint.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="section-head">
+        <span class="section-tag">Built for Builders</span>
+        <h2>Everything you need on one phone.</h2>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>Nothing Obsidian Theme</h3>
+          <p>Deep matte OLED black surfaces (<code>#09090C</code>), hairline borders, silver typography and signature red accents.</p>
+        </div>
+        <div class="card">
+          <h3>Real Linux Terminal</h3>
+          <p>Termux environment with <code>pkg</code>, Python, Node.js, Git &amp; Go running natively without root or proot.</p>
+        </div>
+        <div class="card">
+          <h3>Code Editor &amp; Git</h3>
+          <p>Touch-friendly multi-tab editor with syntax highlighting, diffs, commit, pull, push and GitHub sign-in.</p>
+        </div>
+        <div class="card">
+          <h3>Agent Browser &amp; MCP</h3>
+          <p>Built-in WebView live preview with Playwright/Puppeteer, DevTools and one-tap MCP server presets.</p>
+        </div>
+        <div class="card">
+          <h3>Netcap Interceptor</h3>
+          <p>Bundled Go traffic inspection engine to capture, inspect, edit and replay app HTTP traffic.</p>
+        </div>
+        <div class="card">
+          <h3>Checkpoints &amp; Voice</h3>
+          <p>Automatic project snapshots before every message plus Jarvis hands-free voice control and teams.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-tag">Architecture</span>
+        <h2>Native Kotlin UI powered by a local Go bridge.</h2>
+      </div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="t-dot red"></span>
+          <span class="t-dot"></span>
+          <span class="t-dot"></span>
+          <span>nothing-architecture.txt</span>
+        </div>
+        <pre>Nothing Android App (Kotlin · Jetpack Compose · Nothing Obsidian OLED)
+        │  HTTP / WebSocket (localhost)
+        ▼
+agy_ide_bridge (Go · PTY · Git · Checkpoints · Plugins · SQLite)
+        ├── Antigravity Hub   (agy --hub)
+        ├── Claude Code CLI   (stream-json)
+        ├── OpenCode Server   (HTTP + SSE)
+        ├── Codex App-Server  (JSON-RPC stdio)
+        └── DeepSeek Harness  (JSON-RPC stdio)</pre>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <div class="section-head">
+        <span class="section-tag">Latest Release</span>
+        <h2 id="cl-title">What's new in Nothing v4.0.0</h2>
+      </div>
+      <div class="changelog">
+        <ul id="cl-list">
+          <li>Nothing Obsidian OLED dark theme with matte obsidian surfaces and precision Nothing Red accents</li>
+          <li>Full Nothing branding across icons, animated splash screen, wordmark, drawer, widgets and exports</li>
+          <li>Android 9 through Android 16 support with RSA-4096 v3 signing and 16 KB page alignment</li>
+          <li>Built-in in-app updater connected directly to Xcyberking/nothing-app</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 <strong>Xcyberking</strong> · Nothing (GPLv3 License) · Based on open-source AntiGem</div>
+      <div class="footer-links">
+        <a href="https://github.com/Xcyberking/nothing-app" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/Xcyberking/nothing-app/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Xcyberking/nothing-app/issues" target="_blank" rel="noopener">Report Issue</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (async () => {
+      try {
+        const res = await fetch('https://api.github.com/repos/Xcyberking/nothing-app/releases/latest');
+        if (!res.ok) return;
+        const rel = await res.json();
+        const tag = rel.tag_name || 'v4.0.0';
+        const apk = (rel.assets || []).find(a => a.name.endsWith('.apk') && !a.name.includes('chroot'))
+                 || (rel.assets || []).find(a => a.name.endsWith('.apk'));
+        document.getElementById('version-pill').textContent = `${tag} · Latest Release`;
+        document.getElementById('cl-title').textContent = `What's new in Nothing ${tag}`;
+        if (apk) {
+          const mb = (apk.size / (1024 * 1024)).toFixed(1);
+          document.getElementById('hero-dl').href = apk.browser_download_url;
+          document.getElementById('nav-dl').href = apk.browser_download_url;
+          document.getElementById('hero-dl-label').textContent = `Download APK (${mb} MB)`;
+          document.getElementById('apk-meta').textContent = `io.nothing · ${apk.name} · ${mb} MB · Android 9–16 · RSA-4096 Signed`;
+        }
+        const feedRes = await fetch('https://raw.githubusercontent.com/Xcyberking/nothing-app/main/published.json');
+        if (feedRes.ok) {
+          const feed = await feedRes.json();
+          if (Array.isArray(feed.changelog) && feed.changelog.length) {
+            const ul = document.getElementById('cl-list');
+            ul.innerHTML = '';
+            feed.changelog.forEach(item => {
+              const li = document.createElement('li');
+              li.textContent = item;
+              ul.appendChild(li);
+            });
+          }
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
