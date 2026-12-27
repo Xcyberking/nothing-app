@@ -28,22 +28,50 @@ object CustomSlashCommands {
     /** Built-in commands, added once and then edited or deleted like the user's own. */
     val DEFAULTS = listOf(
         CustomSlashCommand(
-            name = "custom_plugin",
-            description = "Create a custom AntiGem plugin with the plugin developer MCP",
+            name = "host",
+            description = "Host any website, API, Node/Python app, or bot cleanly in Termux (with optional public URL)",
             expansion = """
-                The user wants to create a custom AntiGem plugin: a package that gives you MCP tools and/or skills inside the AntiGem app (tools can automate websites in the app's browser). What it should do: ${'$'}ARGUMENTS
+                The user wants to host and run a project in Nothing's built-in Termux Linux environment: ${'$'}ARGUMENTS
+                If the project path or what to host is missing, inspect the current workspace first (package.json, requirements.txt, main.py, index.html, Dockerfile, etc.) and detect the stack automatically.
+
+                Follow this reliable Termux hosting workflow:
+                1. **Inspect & Install Dependencies**:
+                   - Check installed runtimes (`python3`, `node`, `pnpm`, `npm`, `go`, `php`, `cloudflared`, `tmux`). Install only what is missing using `pkg install -y <pkg>`.
+                   - For Node projects prefer `pnpm` (or `npm` if `package-lock.json` exists). For Python projects install from `requirements.txt` (use a venv if helpful).
+                2. **Choose the Right Server & Bind to All Interfaces (`0.0.0.0`)**:
+                   - Static HTML/CSS/JS site: `python3 -m http.server <port> --bind 0.0.0.0` (default port `8080`, or next free port).
+                   - Node/Express/Next/Vite: run production build when appropriate (`npm run build`), bind `HOST=0.0.0.0` and `PORT=<port>`.
+                   - Python Flask/FastAPI/Django: run with `uvicorn`/`gunicorn`/`flask --host=0.0.0.0 --port=<port>`.
+                   - Telegram/Discord/Worker bots: run as a supervised background process with `.env` loaded safely.
+                3. **Keep It Alive in the Background (Termux-safe)**:
+                   - Run `termux-wake-lock` (if available) so Android doesn't kill the server when the screen turns off.
+                   - Launch detached with `nohup <cmd> > ~/host-<name>.log 2>&1 & echo ${'$'}! > ~/host-<name>.pid` (or inside a `tmux` session named `host-<name>`).
+                   - Wait 2–3 seconds, check the PID is still alive, and test HTTP response with `curl -sI http://127.0.0.1:<port>`. If it fails, read the log, fix the error, and restart automatically.
+                4. **Access URLs (Local + LAN + Public HTTPS)**:
+                   - Show exact Local URL (`http://127.0.0.1:<port>`) and Phone LAN URL (from `ip -4 addr` / `ifconfig` if available).
+                   - If the user asks for a **public/live internet link**, check `cloudflared` (or `ssh -R 80:localhost:<port> serveo.net` / `npx localtunnel --port <port>`), start a tunnel in the background, and print the live HTTPS URL. Never bypass auth or expose secrets.
+                5. **Preview & Manage Commands**:
+                   - If it's a web app, open/suggest previewing it in Nothing's built-in Browser.
+                   - Always finish with a concise summary card containing: Status (`RUNNING`), Stack, Port, PID, Log path, Local/Public URL, and exact one-line commands to **View Logs** (`tail -f ~/host-<name>.log`), **Restart**, and **Stop** (`kill ${'$'}(cat ~/host-<name>.pid)`).
+            """.trimIndent()
+        ),
+        CustomSlashCommand(
+            name = "custom_plugin",
+            description = "Create a custom Nothing plugin with the plugin developer MCP",
+            expansion = """
+                The user wants to create a custom AntiGem plugin: a package that gives you MCP tools and/or skills inside the Nothing app (tools can automate websites in the app's browser). What it should do: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask what the plugin should do and on which website, then continue.
 
-                1. Check that you have the Custom AntiGem Plugin Developer MCP for this agent: its tools start with webview_extension_ (server custom_plugin_developer_mcp, or webview_extension_developer_mcp in older setups). If you don't have them, stop and tell the user to open MCP settings, add the "Custom AntiGem Plugin Developer" preset, then reload tools or start a new chat and send this command again. Don't build the plugin without it: the SDK docs, installer, tests and logs come from that server.
+                1. Check that you have the Custom Nothing Plugin Developer MCP for this agent: its tools start with webview_extension_ (server custom_plugin_developer_mcp, or webview_extension_developer_mcp in older setups). If you don't have them, stop and tell the user to open MCP settings, add the "Custom Nothing Plugin Developer" preset, then reload tools or start a new chat and send this command again. Don't build the plugin without it: the SDK docs, installer, tests and logs come from that server.
                 2. Read the SDK before writing code: webview_extension_docs for README.md, developer-mcp.md, lifecycle.md and skills.md, plus chrome-api.md / antigem-api.md for the APIs you use. Use only documented APIs.
                 3. Create a draft with webview_extension_create and write files with webview_extension_write_files: a manifest with a version and an icon (an SVG written as text), narrow host permissions, tools that validate their arguments, and skills/<name>.md guides that explain how to use the tools for real tasks.
                 4. Install with webview_extension_install, list its tools with webview_extension_test, then really exercise the main tools. On errors read webview_extension_logs, fix the draft, raise the version and install again until it works.
-                5. Finish by telling the user the plugin ID, its tools and skills, what you tested, and that they can add it under MCP settings → Custom AntiGem Plugin MCP and point you at it in chat with /plu:<plugin id>.
+                5. Finish by telling the user the plugin ID, its tools and skills, what you tested, and that they can add it under MCP settings → Custom Nothing Plugin MCP and point you at it in chat with /plu:<plugin id>.
             """.trimIndent()
         ),
         CustomSlashCommand(
             name = "mini_app",
-            description = "Build a mini app (an app inside AntiGem) with the Mini App Developer MCP",
+            description = "Build a mini app (an app inside Nothing) with the Mini App Developer MCP",
             expansion = """
                 The user wants a mini app: a small app that runs inside AntiGem (HTML/CSS/JS with AntiGem's native SDK for storage, files, network, notifications and more), with its own icon and Recents card. What it should do: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask what the app should do, then continue.
@@ -78,9 +106,9 @@ object CustomSlashCommands {
         ),
         CustomSlashCommand(
             name = "browser_mcp",
-            description = "Do a task in AntiGem's built-in browser with the Browser Automation MCP",
+            description = "Do a task in Nothing's built-in browser with the Browser Automation MCP",
             expansion = """
-                Use AntiGem's built-in browser to do this: ${'$'}ARGUMENTS
+                Use Nothing's built-in browser to do this: ${'$'}ARGUMENTS
                 If that is empty or unclear, first ask the user what to do and on which website, then continue.
 
                 1. Check that you have the Browser Automation MCP: its tools start with browser_ (server browser_mcp), such as browser_open_url, browser_find, browser_read_page and browser_computer. It might not be added for this agent yet. If you don't have these tools, stop and tell the user how to add it:
@@ -102,8 +130,8 @@ object CustomSlashCommands {
                 If that is empty or unclear, first ask the user what they want done, then continue.
 
                 1. Check that you have the Android Automation MCP: its tools start with android_ (server android_automation_mcp), such as android_get_ui_tree, android_screenshot and android_tap. It might not be set up yet. If you don't have these tools, or they return an error saying a permission is missing, stop and tell the user how to set it up:
-                   - Allow it: open Nothing → Settings → Android Automation, tap "Open Accessibility" and turn on "AntiGem Android Automation". On Android 13+, if the switch is greyed out ("Restricted setting"), tap "Open App info" on that page, then ⋮ (top right) → Allow restricted settings, and try again. If shell access is set up, the "Turn on with ADB / Shizuku / Root" button on that page does it in one tap.
-                   - Optional: for key presses, installing, uninstalling, force-stopping apps and shell commands, set up shell access in AntiGem → Settings → ADB Connect: ADB (Wireless debugging), Shizuku or Root.
+                   - Allow it: open Nothing → Settings → Android Automation, tap "Open Accessibility" and turn on "Nothing Android Automation". On Android 13+, if the switch is greyed out ("Restricted setting"), tap "Open App info" on that page, then ⋮ (top right) → Allow restricted settings, and try again. If shell access is set up, the "Turn on with ADB / Shizuku / Root" button on that page does it in one tap.
+                   - Optional: for key presses, installing, uninstalling, force-stopping apps and shell commands, set up shell access in Nothing → Settings → ADB Connect: ADB (Wireless debugging), Shizuku or Root.
                    - Add the MCP. For Antigravity: Settings → MCP Servers & Tools, tap the "Android Automation" preset, and save. For Claude Code: Settings → Claude Code → MCP servers, and tap the "Android Automation" preset.
                    - Then reload the tools or start a new chat, and send this command again.
                    Don't try to do the task another way while the tools are missing.

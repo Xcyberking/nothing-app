@@ -12,6 +12,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
     CINDER("cinder", "🐉", "🌶️", "🔥"),
     MIST("mist", "👻", "🍬", "🌫️"),
     LOTL("lotl", "🦎", "🦐", "🫧"),
+    NOVA("nova", "🔴", "⚡", "📡"),
+    PANDA("panda", "🐼", "🎋", "🌿"),
+    SHIBA("shiba", "🐕", "🦴", "💛"),
+    ASTRO("astro", "🧑‍🚀", "⭐", "🚀"),
     /** A picture pet from a pet pack (its saved pack ID); its name, treat and move come from the pack. */
     PACK("pack", "🐾", "🍪", "✨");
 
@@ -24,6 +28,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
         CINDER -> L.pets.cinder.name
         MIST -> L.pets.mist.name
         LOTL -> L.pets.lotl.name
+        NOVA -> "Nova"
+        PANDA -> "Panda"
+        SHIBA -> "Shiba"
+        ASTRO -> "Astro"
         PACK -> L.pets.packs.kindName
     }
 
@@ -37,6 +45,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
         CINDER -> L.pets.cinder.tag
         MIST -> L.pets.mist.tag
         LOTL -> L.pets.lotl.tag
+        NOVA -> "Nothing orbital orb"
+        PANDA -> "Cozy bamboo pal"
+        SHIBA -> "Happy zoomies pup"
+        ASTRO -> "Zero-G space pilot"
         PACK -> L.pets.packs.kindTag
     }
 
@@ -50,6 +62,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
         CINDER -> L.pets.cinder.about
         MIST -> L.pets.mist.about
         LOTL -> L.pets.lotl.about
+        NOVA -> "Nothing's signature floating matte-obsidian orb circled by an 8-dot precision ring and glowing red satellite dot."
+        PANDA -> "A plump, cozy mini panda with dark eye patches, soft ears and a bamboo snack."
+        SHIBA -> "An energetic shiba pup with pointed ears, creamy snout and a wagging curled tail."
+        ASTRO -> "A tiny retro space pilot wearing a glossy visor helmet with twin glowing antennae."
         PACK -> L.pets.packs.kindAbout
     }
 
@@ -63,6 +79,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
         CINDER -> listOf(L.pets.looks.ember, L.pets.looks.jade, L.pets.looks.sapphire, L.pets.looks.amethyst)
         MIST -> listOf(L.pets.looks.classic, L.pets.looks.mint, L.pets.looks.lilac, L.pets.looks.pumpkin)
         LOTL -> listOf(L.pets.looks.pink, L.pets.looks.wild, L.pets.looks.gold, L.pets.looks.blue)
+        NOVA -> listOf("Obsidian", "Silver", "Crimson", "Glacier")
+        PANDA -> listOf("Classic", "Blossom", "Matcha", "Midnight")
+        SHIBA -> listOf("Golden", "Cream", "Black Tan", "Sesame")
+        ASTRO -> listOf("Emerald", "Cobalt", "Coral", "Void")
         PACK -> emptyList()
     }
 
@@ -95,6 +115,10 @@ enum class PetKind(val id: String, val emoji: String, val treatEmoji: String, va
         CINDER -> L.pets.cinder.special
         MIST -> L.pets.mist.special
         LOTL -> L.pets.lotl.special
+        NOVA -> "Pulse"
+        PANDA -> "Munch"
+        SHIBA -> "Zoomies"
+        ASTRO -> "Warp"
         PACK -> L.pets.packs.special
     }
 
@@ -132,6 +156,10 @@ fun createPetArt(kind: PetKind, look: PetLook, d: Float): PetArt {
         PetKind.CINDER -> CinderArt(d, p)
         PetKind.MIST -> MistArt(d, p)
         PetKind.LOTL -> LotlArt(d, p)
+        PetKind.NOVA -> NovaArt(d, p)
+        PetKind.PANDA -> PandaArt(d, p)
+        PetKind.SHIBA -> ShibaArt(d, p)
+        PetKind.ASTRO -> AstroArt(d, p)
         PetKind.PACK -> GemmyArt(d, p) // a pack needs its id: see createArtFor
     }
 }
@@ -159,6 +187,10 @@ class PetLines(
         PetKind.CINDER -> listOf("Hi! 👋", L.pets.cinder.hello).random()
         PetKind.MIST -> listOf("Hi! 👋", L.pets.mist.hello).random()
         PetKind.LOTL -> listOf("Hi! 👋", L.pets.lotl.hello).random()
+        PetKind.NOVA -> listOf("Online. Ready.", "Signal locked. 🔴").random()
+        PetKind.PANDA -> listOf("Hi! Got bamboo? 🎋", "Cozy mode on! 🐼").random()
+        PetKind.SHIBA -> listOf("Woof! Ready to ship! 🐕", "Much code, very wow!").random()
+        PetKind.ASTRO -> listOf("Houston, we're ready! 🚀", "Zero-G online! ✨").random()
         PetKind.PACK -> listOf("Hi! 👋", L.components.floatingMascot.heyThere, L.components.floatingMascot.helloFriend).random()
     }
 
@@ -176,6 +208,10 @@ class PetLines(
             PetKind.CINDER -> listOf(L.pets.cinder.tap1, L.pets.cinder.tap2, L.pets.cinder.tap3, L.pets.cinder.tap4, L.pets.cinder.tap5)
             PetKind.MIST -> listOf(L.pets.mist.tap1, L.pets.mist.tap2, L.pets.mist.tap3, L.pets.mist.tap4, L.pets.mist.tap5)
             PetKind.LOTL -> listOf(L.pets.lotl.tap1, L.pets.lotl.tap2, L.pets.lotl.tap3, L.pets.lotl.tap4, L.pets.lotl.tap5)
+            PetKind.NOVA -> listOf("Pulse steady 🔴", "All systems nominal.", "Zero clutter, pure focus.", "Standing by.")
+            PetKind.PANDA -> listOf("Snack break? 🎋", "Soft paws, clean code!", "Nap later, ship now!", "Hehe!")
+            PetKind.SHIBA -> listOf("Boop! 🐕", "Treats first?", "Tail wagging at 60 FPS!", "Good build!")
+            PetKind.ASTRO -> listOf("Initiating warp! ✨", "Orbit stable!", "No bugs in space!", "Roger that!")
             PetKind.PACK -> listOf(L.components.floatingMascot.heheThatTickles, L.components.floatingMascot.needAHand, L.components.floatingMascot.youreDoingGreat)
         } + name()
         ).random()
@@ -189,6 +225,10 @@ class PetLines(
         PetKind.CINDER -> L.pets.cinder.specialLine
         PetKind.MIST -> L.pets.mist.specialLine
         PetKind.LOTL -> L.pets.lotl.specialLine
+        PetKind.NOVA -> "Pulse emitted. 🔴"
+        PetKind.PANDA -> "Cronch cronch! 🎋"
+        PetKind.SHIBA -> "ZOOMIES! 💨"
+        PetKind.ASTRO -> "WARP JUMP! 🚀"
         PetKind.PACK -> special.ifEmpty { "✨" }
     }
 
@@ -210,6 +250,10 @@ class PetLines(
             PetKind.CINDER -> L.pets.cinder.eat
             PetKind.MIST -> L.pets.mist.eat
             PetKind.LOTL -> L.pets.lotl.eat
+            PetKind.NOVA -> "Energy recharged! ⚡"
+            PetKind.PANDA -> "Fresh bamboo! 🎋"
+            PetKind.SHIBA -> "Best bone ever! 🦴"
+            PetKind.ASTRO -> "Star fuel! ⭐"
             PetKind.PACK -> L.pets.common.yum
         }
     ).random()
@@ -225,6 +269,10 @@ class PetLines(
             PetKind.CINDER -> L.pets.cinder.work
             PetKind.MIST -> L.pets.mist.work
             PetKind.LOTL -> L.pets.lotl.work
+            PetKind.NOVA -> "Processing… 🔴"
+            PetKind.PANDA -> "Munching while coding… 🎋"
+            PetKind.SHIBA -> "Sniffing out bugs… 🐕"
+            PetKind.ASTRO -> "Navigating orbit… 🚀"
             PetKind.PACK -> L.components.floatingMascot.onIt
         }
     ).random()

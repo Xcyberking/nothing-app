@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+ animated splash icon for Nothing: orbital dot-ring rotates smoothly while center breathes. -->
+<!-- Android 12+ cinematic orbital loading animation for Nothing. -->
 <animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
 
@@ -10,11 +10,30 @@
             android:viewportWidth="108"
             android:viewportHeight="108">
 
+            <!-- Expanding crimson radar halo behind the emblem -->
+            <group
+                android:name="pulse_halo"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.55"
+                android:scaleY="0.55">
+                <path
+                    android:name="pulse_halo_path"
+                    android:fillColor="#00000000"
+                    android:strokeColor="#FFFF2E2E"
+                    android:strokeAlpha="0"
+                    android:strokeWidth="1.6"
+                    android:pathData="M54,28a26,26 0,1 0,0.01 0Z" />
+            </group>
+
+            <!-- Outer precision 12-dot orbital ring -->
             <group
                 android:name="orbit_ring"
                 android:pivotX="54"
                 android:pivotY="54"
-                android:rotation="0">
+                android:rotation="-90"
+                android:scaleX="0.88"
+                android:scaleY="0.88">
                 <path android:fillColor="#FFFFFFFF" android:pathData="M54.00,26.50a2.50,2.50 0,1 0,0.01 0Z" />
                 <path android:fillColor="#BFFFFFFF" android:pathData="M66.50,30.15a2.20,2.20 0,1 0,0.01 0Z" />
                 <path android:fillColor="#FFFF2E2E" android:pathData="M75.65,38.60a2.90,2.90 0,1 0,0.01 0Z" />
@@ -29,18 +48,27 @@
                 <path android:fillColor="#BFFFFFFF" android:pathData="M41.50,30.15a2.20,2.20 0,1 0,0.01 0Z" />
             </group>
 
-            <path
-                android:fillColor="#00000000"
-                android:pathData="M54,39.5a14.5,14.5 0,1 0,0.01 0Z"
-                android:strokeColor="#FFFFFFFF"
-                android:strokeWidth="4.4" />
+            <!-- Inner aperture ring with subtle reveal scale -->
+            <group
+                android:name="aperture"
+                android:pivotX="54"
+                android:pivotY="54"
+                android:scaleX="0.90"
+                android:scaleY="0.90">
+                <path
+                    android:fillColor="#00000000"
+                    android:pathData="M54,39.5a14.5,14.5 0,1 0,0.01 0Z"
+                    android:strokeColor="#FFFFFFFF"
+                    android:strokeWidth="4.4" />
+            </group>
 
+            <!-- Breathing precision center core -->
             <group
                 android:name="core_pulse"
                 android:pivotX="54"
                 android:pivotY="54"
-                android:scaleX="1"
-                android:scaleY="1">
+                android:scaleX="0.7"
+                android:scaleY="0.7">
                 <path android:fillColor="#FFFFFFFF" android:pathData="M54,50.5a3.5,3.5 0,1 0,0.01 0Z" />
             </group>
         </vector>
@@ -48,12 +76,91 @@
 
     <target android:name="orbit_ring">
         <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:propertyName="rotation"
+                    android:duration="1150"
+                    android:valueFrom="-90"
+                    android:valueTo="0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="650"
+                    android:valueFrom="0.88"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="650"
+                    android:valueFrom="0.88"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="aperture">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="520"
+                    android:valueFrom="0.90"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="520"
+                    android:valueFrom="0.90"
+                    android:valueTo="1.0"
+                    android:valueType="floatType"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="pulse_halo">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:propertyName="scaleX"
+                    android:duration="1100"
+                    android:startOffset="150"
+                    android:valueFrom="0.58"
+                    android:valueTo="1.38"
+                    android:valueType="floatType"
+                    android:repeatCount="infinite"
+                    android:repeatMode="restart"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator
+                    android:propertyName="scaleY"
+                    android:duration="1100"
+                    android:startOffset="150"
+                    android:valueFrom="0.58"
+                    android:valueTo="1.38"
+                    android:valueType="floatType"
+                    android:repeatCount="infinite"
+                    android:repeatMode="restart"
+                    android:interpolator="@android:interpolator/fast_out_slow_in" />
+            </set>
+        </aapt:attr>
+    </target>
+
+    <target android:name="pulse_halo_path">
+        <aapt:attr name="android:animation">
             <objectAnimator
-                android:propertyName="rotation"
-                android:duration="1600"
-                android:valueFrom="-30"
-                android:valueTo="0"
+                android:propertyName="strokeAlpha"
+                android:duration="1100"
+                android:startOffset="150"
+                android:valueFrom="0.72"
+                android:valueTo="0.0"
                 android:valueType="floatType"
+                android:repeatCount="infinite"
+                android:repeatMode="restart"
                 android:interpolator="@android:interpolator/fast_out_slow_in" />
         </aapt:attr>
     </target>
@@ -63,18 +170,18 @@
             <set android:ordering="together">
                 <objectAnimator
                     android:propertyName="scaleX"
-                    android:duration="900"
-                    android:valueFrom="0.82"
-                    android:valueTo="1.08"
+                    android:duration="820"
+                    android:valueFrom="0.78"
+                    android:valueTo="1.12"
                     android:valueType="floatType"
                     android:repeatCount="infinite"
                     android:repeatMode="reverse"
                     android:interpolator="@android:interpolator/fast_out_slow_in" />
                 <objectAnimator
                     android:propertyName="scaleY"
-                    android:duration="900"
-                    android:valueFrom="0.82"
-                    android:valueTo="1.08"
+                    android:duration="820"
+                    android:valueFrom="0.78"
+                    android:valueTo="1.12"
                     android:valueType="floatType"
                     android:repeatCount="infinite"
                     android:repeatMode="reverse"
