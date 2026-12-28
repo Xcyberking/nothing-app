@@ -1,0 +1,134 @@
+name: Auto-Sync Upstream Features
+
+on:
+  schedule:
+    # Automatically checks upstream antigem/antigem every 6 hours
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+jobs:
+  sync-and-update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Nothing repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check upstream antigem/antigem for new commits
+        id: check
+        run: |
+          git config user.name "nothing-auto-sync[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/antigem/antigem.git || git remote set-url upstream https://github.com/antigem/antigem.git
+          git fetch upstream main
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with upstream/main!"
+          else
+            echo "updated=true" >> "$GITHUB_OUTPUT"
+            echo "New upstream commits found:"
+            git log HEAD..upstream/main --oneline -n 20
+          fi
+
+      - name: Merge upstream, rebrand to Nothing, and bump version
+        if: steps.check.outputs.updated == 'true'
+        id: merge
+        run: |
+          set -euo pipefail
+          PREV_HEAD=$(git rev-parse HEAD)
+          git merge --no-commit --no-ff upstream/main || true
+
+          # Auto-resolve known Nothing-owned files
+          for f in README.md published.json version.json; do
+            if git ls-files -u -- "$f" | grep -q .; then
+              git checkout --ours -- "$f"
+              git add -- "$f"
+            fi
+          done
+          if git ls-files -u -- app/src/main/assets/i18n/en.json | grep -q .; then
+            git checkout --theirs -- app/src/main/assets/i18n/en.json
+            git add -- app/src/main/assets/i18n/en.json
+          fi
+
+          # Check if any unresolvable conflicts remain
+          UNRESOLVED=$(git diff --name-only --diff-filter=U)
+          if [ -n "$UNRESOLVED" ]; then
+            echo "conflict=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "files<<EOF"
+              echo "$UNRESOLVED"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            git merge --abort || true
+            exit 0
+          fi
+
+          # Apply Nothing rebrand, analytics sanitization & Play Protect manifest guard
+          python3 scripts/rebrand_nothing.py
+
+          # Bump version.json cleanly using upstream changelog notes (rebranded to Nothing)
+          NEW_VER=$(python3 - <<'PY'
+          import json, re, subprocess
+          cur = json.load(open("version.json", encoding="utf-8"))
+          code = int(cur["version_code"]) + 1
+          parts = cur["version_name"].split(".")
+          parts[-1] = str(int(parts[-1]) + 1)
+          ver = ".".join(parts)
+
+          def clean(s):
+              return s.replace("AntiGem", "Nothing").replace("AntiTerm", "Nothing Term").replace("antigem/antigem", "Xcyberking/nothing-app")
+
+          # Read upstream version.json changelog if available
+          lines = []
+          try:
+              up = json.loads(subprocess.check_output(["git", "show", "upstream/main:version.json"], text=True))
+              b = up.get("beta")
+              src = b if (b and b.get("version_code", 0) > up.get("version_code", 0)) else up
+              lines = [clean(x) for x in src.get("changelog", [])[:12]]
+          except Exception:
+              pass
+          if not lines:
+              log = subprocess.check_output(["git", "log", "--oneline", "-n", "10", "HEAD..upstream/main"], text=True).strip().splitlines()
+              lines = [clean(x) for x in log]
+
+          out = {
+              "version_code": code,
+              "version_name": ver,
+              "min_supported_version_code": 1,
+              "is_critical": False,
+              "changelog": [f"Auto-synced latest upstream features into Nothing v{ver}"] + lines,
+          }
+          with open("version.json", "w", encoding="utf-8") as f:
+              json.dump(out, f, ensure_ascii=False, indent=2)
+              f.write("\n")
+          print(ver)
+          PY
+          )
+
+          git add -A
+          git commit -m "Auto-sync upstream features into Nothing v${NEW_VER}"
+          git push origin HEAD:main
+          echo "conflict=false" >> "$GITHUB_OUTPUT"
+          echo "new_version=$NEW_VER" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger signed Nothing APK build
+        if: steps.check.outputs.updated == 'true' && steps.merge.outputs.conflict == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build-nothing.yml --repo "${{ github.repository }}" --ref main
+
+      - name: Open conflict notice issue if manual merge needed
+        if: steps.check.outputs.updated == 'true' && steps.merge.outputs.conflict == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Auto-sync paused: merge conflict with upstream" \
+            --body "The automatic upstream sync detected conflicts in the following files and aborted cleanly so Nothing stays working:\n\n\`\`\`\n${{ steps.merge.outputs.files }}\n\`\`\`\n\nResolve manually on \`main\` and push."

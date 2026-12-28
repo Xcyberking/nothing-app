@@ -1,17 +1,16 @@
 {
-  "version_code": 184,
-  "version_name": "4.3.0",
+  "version_code": 185,
+  "version_name": "4.4.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Merged latest upstream v3.0.0-beta.8 features & bug fixes into Nothing v4.3.0 (keeping all Nothing branding, pets, themes, splash, /host, website & Play Protect cleanup)",
-    "Codex subagents in sidebar: expand a Codex chat to see and open subagent chats directly from their tool cards, plus compaction status and inspected image previews",
-    "Context & Prompt cache meter above the message box or beside the model (usage, cache reads/writes, estimated time remaining)",
-    "Faster outgoing message & Stop feedback while preparing requests (cancelling restores your draft and attachments)",
-    "Termux package mirror picker: test speeds and choose a mirror or region during setup, retries, or in Settings → Terminal → Change package mirror",
-    "Chat notification sound toggle (chime on by default; turn off sound while keeping vibration in Settings → Notifications & alerts)",
-    "Improved Antigravity chat recovery, 2-minute single-use browser sign-in link, Turbo MCP tool permission choices, and disabled MCP command fix",
-    "Fixed repeated dictation retries, background mic use, earbuds double-tap to wake Jarvis, TalkBack Linux update announcements, Read terminal output, virtual screen startup, and privacy dialog back-button fix",
-    "Includes all Nothing exclusives: 12 built-in animated pets (Nova, Panda, Shiba, Astro + more), Nothing Obsidian + 8 flagship themes, cinematic loading animation, /host Termux hosting command, Official Website, and RSA-4096 v3 signing for Android 9–16"
+    "Merged latest upstream v3.0.0-beta.9 features & fixes into Nothing v4.4.0 (with full auto-sync enabled for future upstream updates!)",
+    "Floating pets can now launch Jarvis voice assistant: long-press → Talk, or set Double-tap to “Talk to Jarvis” in Settings → Appearance → Pets → Outside the app",
+    "Adaptive wide Markdown tables in chat: switch between horizontal Grid scroll and expandable Cards (expand one row or all rows) with pinned columns",
+    "Sharper full-screen image zoom in chat and Mini Apps with tap-to-toggle controls and Reset Zoom",
+    "Per-server startup timeout for Codex MCP servers with connection check, error details, and retry without re-entering settings",
+    "Jarvis & Antigravity cloud fixes: no premature task completion, better cloud recovery, out-of-order message & approval fixes, and 2–30s follow-up wait",
+    "Live Settings previews for bottom bar, math & diagram formats, responsive narrow-window layouts, TalkBack crop controls, Connect to PC tap fix, and REA JADX verification",
+    "Added automated upstream sync workflow (.github/workflows/auto-sync-upstream.yml) that checks antigem/antigem every 6 hours, merges new features, rebrands them to Nothing, preserves Play Protect cleanup, and builds the signed APK automatically"
   ]
 }
