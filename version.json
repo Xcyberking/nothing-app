@@ -1,10 +1,12 @@
 {
-  "version_code": 186,
-  "version_name": "4.5.0",
+  "version_code": 187,
+  "version_name": "4.5.1",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Merged latest upstream v3.0.0-beta.10 features & fixes into Nothing v4.5.0",
+    "Refreshed About & App Information screens with a new flagship Obsidian orbital banner",
+    "Updated README with hero showcase, multi-theme preview, and brand visuals",
+    "Upgraded Official Website (xcyberking.github.io/nothing-app) with 9 live switchable themes",
     "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats",
     "In Codex, /btw follow-ups stay in the same temporary side chat. Codex can use tools and change files with your current permissions. Review approval requests in the side panel",
     "Tap ↑ beside a queued message to see what’s holding it up and how to proceed. In local and cloud Antigravity chats, you can now send one follow-up at the agent’s next step",

@@ -16,6 +16,10 @@
 
 [Official Website](https://xcyberking.github.io/nothing-app/) · [Download Latest APK](https://github.com/Xcyberking/nothing-app/releases/latest) · [GitHub Actions Builds](https://github.com/Xcyberking/nothing-app/actions) · [Report Issue](https://github.com/Xcyberking/nothing-app/issues)
 
+<br>
+
+<img src="docs/readme/nothing-hero.jpg" alt="Nothing on Android: code editor, live browser preview, AI coding agent chat, Linux terminal and model picker" width="100%">
+
 </div>
 
 ---
@@ -64,7 +68,33 @@ Each agent runs its real CLI inside Nothing's built-in Linux environment, render
 - **Built-in Termux hosting (`/host`)** — one command detects & hosts static sites, Node/Next/Vite, Python Flask/FastAPI, and bots with wake-lock, background PID/logs, LAN IP, optional public HTTPS tunnel, and browser preview
 - **12 built-in animated pets** — including `Nova` (Nothing orbital orb), `Panda`, `Shiba`, `Astro` and more, plus Pet Store packs
 - **Curated flagship themes** — `Nothing Obsidian`, `Nothing Pure`, `Titanium Pro`, `Cyber Neon`, `Emerald Vault`, `Crimson Carbon`, `Arctic Frost`, `Royal Amethyst`, `Matcha Studio` and more
+- **Side questions (`/btw`)** — ask quick questions about the current chat in a separate panel while the agent keeps working (Antigravity hub, Claude Code, OpenCode and Codex)
+- **Queue steering & bounded exports** — inspect waiting messages, send follow-ups at Antigravity's next step, and export long Markdown/HTML chats safely without partial files
 - **Floating chat, widgets & cinematic splash** — animated orbital loading screen, home-screen widgets, wallpapers and custom languages
+
+---
+
+## Themes & Design
+
+Switch effortlessly between matte OLED dark suites and crisp high-contrast light palettes — both inside the app and on the [Official Website](https://xcyberking.github.io/nothing-app/).
+
+<div align="center">
+
+<img src="docs/readme/nothing-themes.jpg" alt="Nothing built-in themes: Obsidian, Cyber Neon, Emerald Vault and Nothing Pure" width="100%">
+
+</div>
+
+| Theme | Style | Accent |
+| :--- | :--- | :--- |
+| **Nothing Obsidian** | Matte OLED dark (default) | Precision Red `#FF2E2E` |
+| **Titanium Pro** | Brushed aerospace titanium | Ice Silver `#7DD3FC` |
+| **Cyber Neon** | Midnight obsidian neon | Electric Cyan `#00E5FF` / Magenta `#FF2A85` |
+| **Emerald Vault** | Stealth dark fintech | Emerald `#10B981` / Gold `#F59E0B` |
+| **Crimson Carbon** | Carbon-fiber dark studio | Ruby `#EF4444` / Amber `#F59E0B` |
+| **Royal Amethyst** | Deep velvet midnight | Amethyst `#A855F7` / Rose `#EC4899` |
+| **Nothing Pure** | Crisp alabaster light | Nothing Red `#FF2E2E` |
+| **Arctic Frost** | Glacial clean light | Sapphire `#0284C7` |
+| **Matcha Studio** | Calm botanical cream | Forest Sage `#15803D` |
 
 ---
 
@@ -127,6 +157,14 @@ NOTHING_KEYSTORE_PASS=<password> ./gradlew :app:assembleRelease \
 ---
 
 ## License & Attribution
+
+<div align="center">
+
+<img src="docs/readme/nothing-about-banner.jpg" alt="Nothing Obsidian orbital aperture emblem" width="100%">
+
+</div>
+
+<br>
 
 Licensed under the [GNU General Public License v3.0](LICENSE) (GPLv3).
 

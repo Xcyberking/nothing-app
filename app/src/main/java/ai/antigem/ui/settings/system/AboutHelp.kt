@@ -6,6 +6,10 @@ import ai.antigem.ui.settings.connections.ConnectionCard
 import ai.antigem.ui.settings.connections.ConnectionColumn
 import ai.antigem.ui.settings.search.SearchableSetting
 import ai.antigem.ui.settings.search.searchableSetting
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -32,8 +36,12 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -81,36 +89,108 @@ internal fun AboutHelp(support: Boolean, open: (SettingsSection) -> Unit) {
     Box(Modifier.fillMaxSize()) {
         ConnectionColumn {
             SettingsCardRow {
-                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    val appName = stringResource(R.string.app_name)
-                    ai.antigem.ui.components.AppIconImage(
-                        contentDescription = appName,
-                        modifier = Modifier
-                            .size(52.dp)
-                            .graphicsLayer { rotationZ = iconSpin.value }
-                            .clip(RoundedCornerShape(16.dp))
-                            // plain taps, not a button: the easter egg stays hidden (also from TalkBack)
-                            .pointerInput(Unit) {
-                                detectTapGestures {
-                                    val now = android.os.SystemClock.uptimeMillis()
-                                    iconTaps = if (now - lastIconTap > 1500) 1 else iconTaps + 1
-                                    lastIconTap = now
-                                    if (iconTaps >= 5 && !eggOn && !vaultOpen) {
-                                        iconTaps = 0
-                                        eggOn = true
-                                        if (!animationsOff(context)) coroutineScope.launch {
-                                            iconSpin.snapTo(0f)
-                                            iconSpin.animateTo(720f, androidx.compose.animation.core.tween(1100))
-                                            iconSpin.snapTo(0f)
+                val appName = stringResource(R.string.app_name)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(176.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(Color(0xFF08080A))
+                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.nothing_about_banner),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    0f to Color(0xEB08080A),
+                                    0.58f to Color(0xB808080A),
+                                    1f to Color(0x2808080A)
+                                )
+                            )
+                    )
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 20.dp, vertical = 18.dp),
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            ai.antigem.ui.components.AppIconImage(
+                                contentDescription = appName,
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .graphicsLayer { rotationZ = iconSpin.value }
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(14.dp))
+                                    // plain taps, not a button: the easter egg stays hidden (also from TalkBack)
+                                    .pointerInput(Unit) {
+                                        detectTapGestures {
+                                            val now = android.os.SystemClock.uptimeMillis()
+                                            iconTaps = if (now - lastIconTap > 1500) 1 else iconTaps + 1
+                                            lastIconTap = now
+                                            if (iconTaps >= 5 && !eggOn && !vaultOpen) {
+                                                iconTaps = 0
+                                                eggOn = true
+                                                if (!animationsOff(context)) coroutineScope.launch {
+                                                    iconSpin.snapTo(0f)
+                                                    iconSpin.animateTo(720f, androidx.compose.animation.core.tween(1100))
+                                                    iconSpin.snapTo(0f)
+                                                }
+                                            }
                                         }
                                     }
-                                }
+                            )
+                            Column {
+                                Text(
+                                    appName,
+                                    color = Color(0xFFF4F4F7),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.4.sp
+                                )
+                                Text(
+                                    "OBSIDIAN EDITION",
+                                    color = Color(0xFFFF4D4D),
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = 1.6.sp
+                                )
                             }
-                    )
-                    Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                        Text(appName, style = MaterialTheme.typography.titleLarge)
-                        TextButton(onClick = ::onVersionTap) {
-                            Text("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                Modifier
+                                    .clip(RoundedCornerShape(999.dp))
+                                    .background(Color.White.copy(alpha = 0.10f))
+                                    .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(999.dp))
+                                    .clickable(onClick = ::onVersionTap)
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                    color = Color(0xFFF4F4F7),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Text(
+                                "by Xcyberking",
+                                color = Color(0xFFD4D4DC).copy(alpha = 0.8f),
+                                fontSize = 12.sp
+                            )
                         }
                     }
                 }
@@ -147,12 +227,68 @@ internal fun AppInformation() {
         }
     ConnectionColumn {
         ConnectionCard {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                ai.antigem.ui.components.AppIconImage(null, Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.app_name), fontSize = 16.sp, lineHeight = 21.sp, fontWeight = FontWeight.SemiBold)
-                    Text("v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                        fontSize = 12.5.sp, lineHeight = 17.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(148.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Color(0xFF08080A))
+                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.nothing_about_banner),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.horizontalGradient(
+                                0f to Color(0xEB08080A),
+                                0.62f to Color(0xA608080A),
+                                1f to Color(0x2208080A)
+                            )
+                        )
+                )
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ai.antigem.ui.components.AppIconImage(
+                            null,
+                            Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(10.dp))
+                        )
+                        Column {
+                            Text(
+                                stringResource(R.string.app_name),
+                                fontSize = 18.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFFF4F4F7)
+                            )
+                            Text(
+                                "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                color = Color(0xFFD4D4DC).copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                    Text(
+                        "AI Coding Workspace · Android 9–16",
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 0.4.sp,
+                        color = Color(0xFFFF5252)
+                    )
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .2f), thickness = .5.dp)
