@@ -1,27 +1,30 @@
 {
-  "version_code": 185,
-  "version_name": "4.4.0",
+  "version_code": 187,
+  "version_name": "4.5.1",
   "min_supported_version_code": 1,
   "is_critical": false,
-  "published_at": "2026-12-28T19:38:51Z",
+  "published_at": "2026-12-29T18:22:07Z",
   "changelog": [
-    "Merged latest upstream v3.0.0-beta.9 features & fixes into Nothing v4.4.0 (with full auto-sync enabled for future upstream updates!)",
-    "Floating pets can now launch Jarvis voice assistant: long-press → Talk, or set Double-tap to “Talk to Jarvis” in Settings → Appearance → Pets → Outside the app",
-    "Adaptive wide Markdown tables in chat: switch between horizontal Grid scroll and expandable Cards (expand one row or all rows) with pinned columns",
-    "Sharper full-screen image zoom in chat and Mini Apps with tap-to-toggle controls and Reset Zoom",
-    "Per-server startup timeout for Codex MCP servers with connection check, error details, and retry without re-entering settings",
-    "Jarvis & Antigravity cloud fixes: no premature task completion, better cloud recovery, out-of-order message & approval fixes, and 2–30s follow-up wait",
-    "Live Settings previews for bottom bar, math & diagram formats, responsive narrow-window layouts, TalkBack crop controls, Connect to PC tap fix, and REA JADX verification",
-    "Added automated upstream sync workflow (.github/workflows/auto-sync-upstream.yml) that checks antigem/antigem every 6 hours, merges new features, rebrands them to Nothing, preserves Play Protect cleanup, and builds the signed APK automatically"
+    "Refreshed About & App Information screens with a new flagship Obsidian orbital banner",
+    "Updated README with hero showcase, multi-theme preview, and brand visuals",
+    "Upgraded Official Website (xcyberking.github.io/nothing-app) with 9 live switchable themes",
+    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats",
+    "In Codex, /btw follow-ups stay in the same temporary side chat. Codex can use tools and change files with your current permissions. Review approval requests in the side panel",
+    "Tap ↑ beside a queued message to see what’s holding it up and how to proceed. In local and cloud Antigravity chats, you can now send one follow-up at the agent’s next step",
+    "Fixed a bug that could send a queued Codex message twice if you tapped ↑ quickly",
+    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading a chat without resending your message",
+    "Jarvis now tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
+    "Markdown and standalone HTML exports use less memory for long chats. If an export fails, Nothing won’t leave a partial file in Downloads",
+    "The built-in guide now explains how to recover from a missing JADX installation or a “possible zip bomb” warning in REA"
   ],
   "assets": {
-    "Nothing-v4.4.0.apk": {
-      "size": 57536809,
-      "sha256": "18eb61f7481bb032c3a22b02865536b17eb04c976da4f07f7d8ac124bb943364"
+    "Nothing-v4.5.1.apk": {
+      "size": 58086260,
+      "sha256": "635167dca766d241355ffb2b361834c0766035ed30058ff04b5c78d5089ed665"
     },
-    "Nothing-v4.4.0-chroot.apk": {
-      "size": 57536809,
-      "sha256": "18eb61f7481bb032c3a22b02865536b17eb04c976da4f07f7d8ac124bb943364"
+    "Nothing-v4.5.1-chroot.apk": {
+      "size": 58086260,
+      "sha256": "635167dca766d241355ffb2b361834c0766035ed30058ff04b5c78d5089ed665"
     }
   }
 }
