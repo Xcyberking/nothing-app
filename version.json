@@ -1,16 +1,17 @@
 {
-  "version_code": 185,
-  "version_name": "4.4.0",
+  "version_code": 186,
+  "version_name": "4.5.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Merged latest upstream v3.0.0-beta.9 features & fixes into Nothing v4.4.0 (with full auto-sync enabled for future upstream updates!)",
-    "Floating pets can now launch Jarvis voice assistant: long-press → Talk, or set Double-tap to “Talk to Jarvis” in Settings → Appearance → Pets → Outside the app",
-    "Adaptive wide Markdown tables in chat: switch between horizontal Grid scroll and expandable Cards (expand one row or all rows) with pinned columns",
-    "Sharper full-screen image zoom in chat and Mini Apps with tap-to-toggle controls and Reset Zoom",
-    "Per-server startup timeout for Codex MCP servers with connection check, error details, and retry without re-entering settings",
-    "Jarvis & Antigravity cloud fixes: no premature task completion, better cloud recovery, out-of-order message & approval fixes, and 2–30s follow-up wait",
-    "Live Settings previews for bottom bar, math & diagram formats, responsive narrow-window layouts, TalkBack crop controls, Connect to PC tap fix, and REA JADX verification",
-    "Added automated upstream sync workflow (.github/workflows/auto-sync-upstream.yml) that checks antigem/antigem every 6 hours, merges new features, rebrands them to Nothing, preserves Play Protect cleanup, and builds the signed APK automatically"
+    "Merged latest upstream v3.0.0-beta.10 features & fixes into Nothing v4.5.0",
+    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats",
+    "In Codex, /btw follow-ups stay in the same temporary side chat. Codex can use tools and change files with your current permissions. Review approval requests in the side panel",
+    "Tap ↑ beside a queued message to see what’s holding it up and how to proceed. In local and cloud Antigravity chats, you can now send one follow-up at the agent’s next step",
+    "Fixed a bug that could send a queued Codex message twice if you tapped ↑ quickly",
+    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading a chat without resending your message",
+    "Jarvis now tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
+    "Markdown and standalone HTML exports use less memory for long chats. If an export fails, Nothing won’t leave a partial file in Downloads",
+    "The built-in guide now explains how to recover from a missing JADX installation or a “possible zip bomb” warning in REA"
   ]
 }

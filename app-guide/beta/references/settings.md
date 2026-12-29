@@ -1,4 +1,4 @@
-# AntiGem 3.0.0-beta.9 (beta, build 180) · Settings
+# AntiGem 3.0.0-beta.10 (beta, build 181) · Settings
 English labels follow Settings search. Some controls depend on the device, provider, enabled agents or connection.
 Choose a language or pet before opening its editor. With Ubuntu chroot active, X11 Desktop is directly under Linux integrations.
 
@@ -23,12 +23,15 @@ App version, package details, and bridge export
 
 ## Settings → About & help → Support AntiGem
 Support AntiGem and the people behind it
-- Buy Me a Momo
+- Buy Me a Momo — Nepal and international donations (search terms: nepal international)
 - Free ways to help
 - Keep AntiGem cooking (search terms: donate sponsor support momo money tip buymemomo)
 - Made with help from 💛 — Everyone who contributed to AntiGem (search terms: contributors credits thanks github)
 - Report a bug — Help make it better (search terms: issue github problem)
 - Tell a friend — Share AntiGem (search terms: share recommend)
+- Open UPI app (search terms: india pay donation phonepe gpay paytm)
+- Save QR code (search terms: upi india download donation image)
+- UPI (India) — Scan this code or open a UPI app on this phone. Check the recipient and choose the amount in your UPI app. (search terms: donate india upi qr code scan payment)
 
 ## Settings → About & help → Troubleshoot
 Check the bridge, agents, ports and logs; share a report
