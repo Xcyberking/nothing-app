@@ -6,11 +6,13 @@ import ai.antigem.desktop.shell.*
 import ai.antigem.desktop.theme.DesktopTheme
 import ai.antigem.i18n.L
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.toPainter
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.*
 import java.awt.Desktop
 import java.awt.EventQueue
 import java.awt.Frame
+import javax.imageio.ImageIO
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
@@ -28,7 +30,7 @@ fun main(args: Array<String>) {
     val (result, appearanceResult) = runBlocking {
         val option = args.firstOrNull { it.startsWith("--language=") }
         if (option != null && !DesktopLanguage.apply(option.substringAfter('='))) {
-            System.err.println("Could not load the requested AntiGem language. Keeping the current language.")
+            System.err.println("Could not load the requested Nothing language. Keeping the current language.")
         }
         file.read() to appearanceFile.read()
     }
@@ -150,8 +152,16 @@ fun main(args: Array<String>) {
                 }
             }
         }
+        val windowIcon = remember {
+            runCatching {
+                Placement::class.java.getResourceAsStream("/nothing-icon.png")?.use {
+                    ImageIO.read(it)?.toPainter()
+                }
+            }.getOrNull()
+        }
         Window(
-            title = L.settings.shell.antigem,
+            title = "Nothing",
+            icon = windowIcon,
             resizable = true,
             state = state,
             onCloseRequest = ::quit,

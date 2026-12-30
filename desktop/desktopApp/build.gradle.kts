@@ -123,6 +123,10 @@ tasks.processResources {
         include("agent_logo_*.png")
         into("logos")
     }
+    from("../../app/src/main/res/mipmap-xxxhdpi") {
+        include("ic_launcher.png")
+        rename("ic_launcher.png", "nothing-icon.png")
+    }
     from("../../app/src/main/assets/licenses") {
         into("licenses")
     }
@@ -168,16 +172,36 @@ tasks.test {
     inputs.property("deviceLinkFixture", providers.environmentVariable("DL03_GO_TEST").orElse(""))
 }
 
+val nothingDesktopVersion: String = run {
+    providers.gradleProperty("desktopVersion").orNull
+        ?: Regex("\"version_name\"\\s*:\\s*\"([0-9]+\\.[0-9]+\\.[0-9]+)\"")
+            .find(rootProject.file("../version.json").readText())?.groupValues?.get(1)
+        ?: "4.5.1"
+}
+
 compose.desktop {
     application {
         mainClass = "ai.antigem.desktop.MainKt"
+        jvmArgs("-Dfile.encoding=UTF-8")
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "AntiGem"
-            // Development packaging only. Desktop releases will have their own version policy.
-            packageVersion = "1.0.0"
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
+            packageName = "Nothing"
+            packageVersion = nothingDesktopVersion
+            description = "Nothing — AI Coding Workspace for Desktop"
+            vendor = "Xcyberking"
+            copyright = "© 2026 Xcyberking · GPLv3"
+            includeAllModules = true
             macOS {
-                bundleID = "ai.antigem.desktop"
+                bundleID = "io.nothing.desktop"
+            }
+            windows {
+                menuGroup = "Nothing"
+                shortcut = true
+                dirChooser = true
+                perUserInstall = true
+                upgradeUuid = "9a3d5f21-6c84-4d1b-b0e2-71c5f98a2e01"
+                val ico = project.file("src/main/resources/nothing.ico")
+                if (ico.exists()) iconFile.set(ico)
             }
         }
     }

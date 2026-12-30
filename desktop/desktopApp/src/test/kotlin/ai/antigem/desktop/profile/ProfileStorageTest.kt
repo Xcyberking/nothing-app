@@ -33,15 +33,15 @@ internal class ProfileStorageTest {
 
     @Test fun rootsKeepLanguageDataAndSeparateCacheAndConfig() {
         val mac = DesktopRoots.current(DesktopOS.MAC, home, emptyMap())
-        assertEquals(home.resolve("Library/Application Support/AntiGem"), mac.data)
-        assertEquals(home.resolve("Library/Caches/AntiGem"), mac.cache)
+        assertEquals(home.resolve("Library/Application Support/Nothing"), mac.data)
+        assertEquals(home.resolve("Library/Caches/Nothing"), mac.cache)
         val linux = DesktopRoots.current(DesktopOS.LINUX, home, mapOf(
             "XDG_CONFIG_HOME" to "relative", "XDG_DATA_HOME" to home.resolve("Data").toString(),
             "XDG_CACHE_HOME" to home.resolve("Cache").toString()
         ))
-        assertEquals(home.resolve(".config/antigem"), linux.config)
-        assertEquals(home.resolve("Data/antigem"), linux.data)
-        assertEquals(home.resolve("Cache/antigem/tmp"), linux.temporary)
+        assertEquals(home.resolve(".config/nothing"), linux.config)
+        assertEquals(home.resolve("Data/nothing"), linux.data)
+        assertEquals(home.resolve("Cache/nothing/tmp"), linux.temporary)
         assertThrows(IllegalArgumentException::class.java) { ExternalProject(owner, home.fileSystem.getPath("relative")) }
     }
 
@@ -49,9 +49,9 @@ internal class ProfileStorageTest {
         Jimfs.newFileSystem(Configuration.windows()).use { fs ->
             val home = fs.getPath("C:/Users/user")
             val roots = DesktopRoots.current(DesktopOS.WINDOWS, home, emptyMap())
-            assertEquals(fs.getPath("C:/Users/user/AppData/Local/AntiGem"), roots.data)
+            assertEquals(fs.getPath("C:/Users/user/AppData/Local/Nothing"), roots.data)
             val redirected = DesktopRoots.current(DesktopOS.WINDOWS, home, mapOf("LOCALAPPDATA" to "D:/UserData"))
-            assertEquals(fs.getPath("D:/UserData/AntiGem"), redirected.data)
+            assertEquals(fs.getPath("D:/UserData/Nothing"), redirected.data)
             for (root in listOf("D:/Projects/Case", "//server/share/Case")) {
                 val selected = fs.getPath(root)
                 assertEquals(selected, ExternalProject(owner, selected).selectedRoot)
