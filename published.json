@@ -1,27 +1,27 @@
 {
-  "version_code": 188,
-  "version_name": "4.6.0",
+  "version_code": 189,
+  "version_name": "4.7.0",
   "min_supported_version_code": 1,
   "is_critical": false,
-  "published_at": "2026-12-30T13:55:22Z",
+  "published_at": "2026-12-30T14:44:49Z",
   "changelog": [
+    "Instant QR Code pairing: Nothing for Windows shows a live QR code — scan it from Android (Settings → Connections → Scan Windows QR) with zero manual IP, port, or token typing",
+    "Windows now auto-starts standalone mode on launch (just like Android!) using bundled agy_ide_bridge.exe + PowerShell/CMD — use any AI provider right away without pairing",
+    "Clean simplified UI: manual IP/Token/Device Link forms are neatly tucked under Advanced / Manual Connection",
+    "Built-in QR scanning from live camera or screenshot/photo on Android with 1-tap Switch Back to This Phone",
     "Added Windows Link on Android (Settings → Connections): generate a Username + 12-character Token to share chats, Termux agents & projects with Nothing for Windows over Wi-Fi",
     "Windows Desktop now bundles agy_ide_bridge.exe with one-click Local Mode (PowerShell / CMD shell), Username + Token generator, and Android Phone pairing",
     "Added built-in in-app updater inside Nothing for Windows (check, download with progress bar, and install updates right inside the app)",
-    "All 5 AI coding providers accessible from both Android and Windows with seamless LAN relay authentication",
-    "Refreshed About & App Information screens with a new flagship Obsidian orbital banner",
-    "Updated README with hero showcase, multi-theme preview, and brand visuals",
-    "Upgraded Official Website (xcyberking.github.io/nothing-app) with 9 live switchable themes",
-    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats"
+    "All 5 AI coding providers accessible from both Android and Windows with seamless LAN relay authentication"
   ],
   "assets": {
-    "Nothing-v4.6.0.apk": {
-      "size": 58100499,
-      "sha256": "03bc2d563dc25d848eb50e84f5dc7abd3c922f130e6b29de131684cb57570fc9"
+    "Nothing-v4.7.0.apk": {
+      "size": 58337575,
+      "sha256": "00d330c7e51fd8bb84d8fe2c985e8a82f8d153e3ee1b0f730f7eb642d9bf5f43"
     },
-    "Nothing-v4.6.0-chroot.apk": {
-      "size": 58100499,
-      "sha256": "03bc2d563dc25d848eb50e84f5dc7abd3c922f130e6b29de131684cb57570fc9"
+    "Nothing-v4.7.0-chroot.apk": {
+      "size": 58337575,
+      "sha256": "00d330c7e51fd8bb84d8fe2c985e8a82f8d153e3ee1b0f730f7eb642d9bf5f43"
     }
   }
 }
