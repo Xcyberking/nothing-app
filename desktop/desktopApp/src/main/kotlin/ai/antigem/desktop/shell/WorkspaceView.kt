@@ -16,15 +16,22 @@ import ai.antigem.ui.components.AgentLogo
 import ai.antigem.ui.components.WaveDivider
 import ai.antigem.ui.components.uiSurfacePanel
 import ai.antigem.ui.foundation.LocalUiSelectionHost
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
@@ -98,6 +105,41 @@ private fun Identifier(label: String, value: String) {
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodySmall.copy(textDirection = TextDirection.Ltr),
         )
+    }
+}
+
+@Composable
+private fun QrCodeBox(payload: String, modifier: Modifier = Modifier.size(204.dp)) {
+    val matrix = remember(payload) {
+        if (payload.isBlank()) null
+        else runCatching { QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 0, 0) }.getOrNull()
+    }
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .padding(14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (matrix != null) {
+            Canvas(Modifier.fillMaxSize()) {
+                val cellW = size.width / matrix.width.toFloat()
+                val cellH = size.height / matrix.height.toFloat()
+                for (y in 0 until matrix.height) {
+                    for (x in 0 until matrix.width) {
+                        if (matrix.get(x, y)) {
+                            drawRect(
+                                color = Color.Black,
+                                topLeft = Offset(x * cellW, y * cellH),
+                                size = Size(cellW + 0.5f, cellH + 0.5f),
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            CircularProgressIndicator(Modifier.size(28.dp), color = Color.Black)
+        }
     }
 }
 
@@ -230,11 +272,33 @@ internal fun ConnectionsWorkbench(
     var phoneStatus by remember { mutableStateOf<String?>(null) }
     var phoneError by remember { mutableStateOf<String?>(null) }
     var copiedHint by remember { mutableStateOf<String?>(null) }
+    var showAdvanced by remember { mutableStateOf(false) }
+    var autoStarted by remember { mutableStateOf(false) }
+
+    fun attachLocal(res: LocalBridgeStatus) {
+        controller.attach(
+            AttachTarget.Local(
+                profile = ProfileId.new(),
+                bridge = res.bridgePort,
+                hub = res.hubPort,
+                create = true,
+                mode = if (ws) HubMode.WEBSOCKET else HubMode.HTTP2,
+                host = "127.0.0.1",
+            ),
+            res.token.toByteArray(Charsets.US_ASCII),
+        )
+    }
 
     LaunchedEffect(Unit) {
         val loaded = WindowsLocalBridge.loadConfig()
         localUsername = loaded.username
         WindowsUpdater.checkForUpdates(silent = true)
+        // Auto-start bundled Windows bridge on launch so Windows works standalone just like Android!
+        if (!autoStarted && !state.attached && !state.loading && WindowsLocalBridge.hasBundledBridge()) {
+            autoStarted = true
+            val res = WindowsLocalBridge.startLocal()
+            if (res.running) attachLocal(res)
+        }
     }
 
     fun copyText(label: String, text: String) {
@@ -245,61 +309,71 @@ internal fun ConnectionsWorkbench(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        // 1. Windows Local Mode (Bundled agy_ide_bridge.exe + PowerShell / CMD + Username & 12-char Token)
+        // 1. Standalone Ready + Instant QR Code Pairing (Zero jhol-jhal!)
         Panel {
-            Heading("Windows Local Mode (${localBridge.shellName})")
-            Note("Run Nothing directly on Windows using your PC's ${localBridge.shellName} terminal & all installed AI providers (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness).")
-            copiedHint?.let { Note(it) }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                Field("Username", localUsername, Modifier.weight(1f)) {
-                    localUsername = it.take(32)
-                    WindowsLocalBridge.updateUsername(localUsername)
+            Heading(
+                when {
+                    state.attached -> "Nothing Ready · Connected (${localBridge.shellName})"
+                    localBridge.starting -> "Starting Nothing (${localBridge.shellName})…"
+                    else -> "Nothing for Windows (${localBridge.shellName})"
                 }
-                Field("12-Char Token", localBridge.token, Modifier.weight(1f)) { /* read-only display */ }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(onClick = { WindowsLocalBridge.regenerateToken() }) { Text("New Token") }
-                OutlinedButton(onClick = {
-                    copyText("Username & Token", "Username: ${localBridge.username}\nToken: ${localBridge.token}\nPort: ${localBridge.bridgePort}")
-                }) { Text("Copy") }
-                OutlinedButton(onClick = { WindowsLocalBridge.openShell() }) { Text("Open ${localBridge.shellName}") }
-            }
+            )
+            Note(
+                when {
+                    localBridge.connectedPhone != null ->
+                        "Paired with Android phone: ${localBridge.connectedPhone} ✓"
+                    state.attached ->
+                        "Works standalone right now — use any AI provider below, or scan this QR code from Nothing on Android to link your phone."
+                    else ->
+                        "Use Nothing standalone with your PC's ${localBridge.shellName} shell & all 5 AI providers — or scan the QR code from your Android phone."
+                }
+            )
+            if (localBridge.starting) LinearProgressIndicator(Modifier.fillMaxWidth())
             localBridge.error?.let { Alert(it) }
-            if (localBridge.starting) {
-                Note("Starting bundled Windows bridge (${localBridge.shellName})…")
-                LinearProgressIndicator(Modifier.fillMaxWidth())
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    enabled = !localBridge.starting,
-                    onClick = {
-                        scope.launch {
-                            val res = WindowsLocalBridge.startLocal()
-                            if (res.running) {
-                                val bytes = res.token.toByteArray(Charsets.US_ASCII)
-                                controller.attach(
-                                    AttachTarget.Local(
-                                        profile = ProfileId.new(),
-                                        bridge = res.bridgePort,
-                                        hub = res.hubPort,
-                                        create = true,
-                                        mode = if (ws) HubMode.WEBSOCKET else HubMode.HTTP2,
-                                        host = "127.0.0.1",
-                                    ),
-                                    bytes,
-                                )
-                            }
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Text(if (localBridge.running) "Reconnect Local (${localBridge.bridgePort})" else "Start & Connect Locally")
+            copiedHint?.let { Note(it) }
+
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (localBridge.qrPayload.isNotBlank()) {
+                    QrCodeBox(localBridge.qrPayload, Modifier.size(188.dp))
                 }
-                if (localBridge.running) {
-                    OutlinedButton(onClick = {
-                        controller.disconnect()
-                        WindowsLocalBridge.stop()
-                    }) { Text("Stop") }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        if (localBridge.connectedPhone != null) "Phone Linked ✓" else "Scan with Phone",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (localBridge.connectedPhone != null) AppColors.success else MaterialTheme.colorScheme.onSurface,
+                    )
+                    Note(
+                        if (localBridge.qrPayload.isNotBlank())
+                            "Open Nothing on Android → Settings → Connections → Scan Windows QR."
+                        else
+                            "Start Local Mode to generate your live QR code for instant phone pairing."
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(
+                            enabled = !localBridge.starting,
+                            onClick = {
+                                scope.launch {
+                                    val res = WindowsLocalBridge.startLocal()
+                                    if (res.running) attachLocal(res)
+                                }
+                            },
+                        ) {
+                            Text(if (localBridge.running) "Restart" else "Start Now")
+                        }
+                        OutlinedButton(onClick = { WindowsLocalBridge.openShell() }) {
+                            Text("Open Shell")
+                        }
+                    }
+                    if (localBridge.qrPayload.isNotBlank()) {
+                        TextButton(onClick = { WindowsLocalBridge.regenerateToken() }) {
+                            Text("Refresh QR Code")
+                        }
+                    }
                 }
             }
             if (localBridge.logs.isNotEmpty() && localBridge.error != null) {
@@ -307,10 +381,56 @@ internal fun ConnectionsWorkbench(
             }
         }
 
-        // 2. Connect to Android Phone (Username + 12-Character Token over Wi-Fi)
+        // 2. Built-in Windows Auto-Updater (no manual browser download!)
         Panel {
-            Heading("Connect to Android Phone (Username + Token)")
-            Note("On Android: Settings → Connections → Windows Link → enable the toggle, copy Phone IP, Port, Username, and 12-char Token, then enter them here to access your phone's chats, Termux agents & projects.")
+            Heading("Nothing Updates (v${updateState.currentVersion})")
+            updateState.message?.let { Note(it) }
+            updateState.error?.let { Alert(it) }
+            if (updateState.downloading) {
+                val pct = if (updateState.assetSize > 0) (updateState.downloadedBytes.toFloat() / updateState.assetSize).coerceIn(0f, 1f) else 0f
+                val gotMb = String.format("%.1f", updateState.downloadedBytes / 1048576.0)
+                val totMb = if (updateState.assetSize > 0) String.format("%.1f", updateState.assetSize / 1048576.0) else "?"
+                Note("Downloading ${updateState.assetName.orEmpty()} — $gotMb / $totMb MB (${(pct * 100).toInt()}%)")
+                LinearProgressIndicator(progress = { pct }, modifier = Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    enabled = !updateState.checking && !updateState.downloading,
+                    onClick = { scope.launch { WindowsUpdater.checkForUpdates(silent = false) } },
+                ) {
+                    Text(if (updateState.checking) "Checking…" else "Check for Updates")
+                }
+                if (updateState.updateAvailable && updateState.downloadedFile == null && !updateState.downloading) {
+                    Button(onClick = { scope.launch { WindowsUpdater.downloadUpdate() } }) {
+                        Text("Download v${updateState.latestVersion}")
+                    }
+                }
+                if (updateState.downloadedFile != null) {
+                    Button(onClick = { WindowsUpdater.launchInstallerAndQuit { onQuit?.invoke() } }) {
+                        Text("Install & Restart")
+                    }
+                }
+            }
+        }
+
+        if (showStatusPanel && state.attached) {
+            WorkspaceStatusPanel(
+                state = state,
+                check = controller::check,
+                openCodex = if (state.peer == null && DesktopCodexRegistration.enabled) {
+                    onOpenCodex ?: { controller.openCodex() }
+                } else null,
+            )
+        }
+
+        TextButton(onClick = { showAdvanced = !showAdvanced }) {
+            Text(if (showAdvanced) "Hide Advanced / Manual Connection" else "Advanced / Manual Connection (IP, Token, Device Link)")
+        }
+
+        if (showAdvanced) {
+        // Manual Connect to Android Phone (Username + 12-Character Token)
+        Panel {
+            Heading("Manual: Connect to Android Phone")
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Field("Phone IP (e.g. 192.168.1.12)", phoneHost, Modifier.weight(2f)) { phoneHost = it.trim() }
                 Field("Port", phonePort, Modifier.weight(1f)) { phonePort = it.filter(Char::isDigit).take(5) }
@@ -318,6 +438,15 @@ internal fun ConnectionsWorkbench(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Field("Username", phoneUser, Modifier.weight(1f)) { phoneUser = it.trim().take(32) }
                 Field("12-Char Token", phoneToken, Modifier.weight(1f)) { phoneToken = it.trim().take(12) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Field("Local Username", localUsername, Modifier.weight(1f)) {
+                    localUsername = it.take(32)
+                    WindowsLocalBridge.updateUsername(localUsername)
+                }
+                OutlinedButton(onClick = {
+                    copyText("Username & Token", "Username: ${localBridge.username}\nToken: ${localBridge.token}\nPort: ${localBridge.bridgePort}")
+                }) { Text("Copy Local") }
             }
             phoneStatus?.let { Note(it) }
             phoneError?.let { Alert(it) }
@@ -355,38 +484,6 @@ internal fun ConnectionsWorkbench(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Verify & Connect to Phone")
-            }
-        }
-
-        // 3. Built-in Windows Auto-Updater (no manual browser download!)
-        Panel {
-            Heading("Nothing Updates (v${updateState.currentVersion})")
-            updateState.message?.let { Note(it) }
-            updateState.error?.let { Alert(it) }
-            if (updateState.downloading) {
-                val pct = if (updateState.assetSize > 0) (updateState.downloadedBytes.toFloat() / updateState.assetSize).coerceIn(0f, 1f) else 0f
-                val gotMb = String.format("%.1f", updateState.downloadedBytes / 1048576.0)
-                val totMb = if (updateState.assetSize > 0) String.format("%.1f", updateState.assetSize / 1048576.0) else "?"
-                Note("Downloading ${updateState.assetName.orEmpty()} — $gotMb / $totMb MB (${(pct * 100).toInt()}%)")
-                LinearProgressIndicator(progress = { pct }, modifier = Modifier.fillMaxWidth())
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OutlinedButton(
-                    enabled = !updateState.checking && !updateState.downloading,
-                    onClick = { scope.launch { WindowsUpdater.checkForUpdates(silent = false) } },
-                ) {
-                    Text(if (updateState.checking) "Checking…" else "Check for Updates")
-                }
-                if (updateState.updateAvailable && updateState.downloadedFile == null && !updateState.downloading) {
-                    Button(onClick = { scope.launch { WindowsUpdater.downloadUpdate() } }) {
-                        Text("Download v${updateState.latestVersion}")
-                    }
-                }
-                if (updateState.downloadedFile != null) {
-                    Button(onClick = { WindowsUpdater.launchInstallerAndQuit { onQuit?.invoke() } }) {
-                        Text("Install & Restart")
-                    }
-                }
             }
         }
 
@@ -506,15 +603,6 @@ internal fun ConnectionsWorkbench(
                 }
             }
         }
-
-        if (showStatusPanel && state.attached) {
-            WorkspaceStatusPanel(
-                state = state,
-                check = controller::check,
-                openCodex = if (state.peer == null && DesktopCodexRegistration.enabled) {
-                    onOpenCodex ?: { controller.openCodex() }
-                } else null,
-            )
         }
     }
 }

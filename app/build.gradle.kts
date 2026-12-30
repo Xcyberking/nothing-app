@@ -264,6 +264,9 @@ dependencies {
   // pkg/localllm: change both together.
   implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")
   implementation("com.google.zxing:core:3.5.3")
+  implementation("com.journeyapps:zxing-android-embedded:4.3.0") {
+    exclude(group = "com.google.zxing", module = "core")
+  }
   implementation("org.bouncycastle:bcprov-jdk18on:1.78.1")
 
   // HTML Parser & Web Content Scraper (Free Web Search & Webpage Reader)
