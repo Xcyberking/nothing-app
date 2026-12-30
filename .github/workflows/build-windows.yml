@@ -69,13 +69,17 @@ jobs:
       - name: Build bundled Windows Go bridge (agy_ide_bridge.exe with PowerShell/CMD)
         shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          Copy-Item "version.json" "agy_ide_bridge/pkg/buildinfo/version.json" -Force
           New-Item -ItemType Directory -Force -Path "desktop/desktopApp/src/main/resources/bridge" | Out-Null
           Push-Location agy_ide_bridge
           $env:GOOS = "windows"
           $env:GOARCH = "amd64"
           $env:CGO_ENABLED = "0"
           go build -trimpath -ldflags="-s -w" -o "..\desktop\desktopApp\src\main\resources\bridge\agy_ide_bridge.exe" .
+          if ($LASTEXITCODE -ne 0) { throw "go build failed with exit code $LASTEXITCODE" }
           Pop-Location
+          Remove-Item "agy_ide_bridge/pkg/buildinfo/version.json" -Force -ErrorAction SilentlyContinue
           Get-Item "desktop/desktopApp/src/main/resources/bridge/agy_ide_bridge.exe" | Format-Table Name, Length
 
       - name: Build Windows app-image, EXE Setup installer & MSI installer
