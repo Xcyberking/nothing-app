@@ -17,6 +17,7 @@ internal sealed interface AttachTarget {
     data class Local(
         override val profile: ProfileId, val bridge: Int, val hub: Int, val create: Boolean = false,
         val mode: HubMode = HubMode.HTTP2, val expected: EndpointId? = null,
+        val host: String = "127.0.0.1",
     ) : AttachTarget
 
     data class Peer(override val profile: ProfileId, val fingerprint: String, val root: Int, val expected: EndpointId? = null) : AttachTarget
@@ -185,16 +186,18 @@ internal class WorkspaceController(
         require(target.bridge in 1..65535 && target.hub in 1..65535 && target.hub != target.bridge)
         if (token != null && !DesktopTransport.validToken(token)) throw Blocked(Issue.UNAUTHORIZED)
         val file = profiles.preferences.profile(target.reference)
+        val cleanHost = target.host.trim().ifBlank { "127.0.0.1" }
+        val expectedEnv = if (cleanHost == "127.0.0.1" || cleanHost == "localhost" || cleanHost == "::1") "desktop-loopback" else "android-wifi-link"
         val profile = if (target.create) {
             if (token == null) throw Blocked(Issue.CREDENTIAL)
             // A fresh user-confirmed installation binding, never derived from a port or secret.
             ProfilePreferences(ProfileOwner(target.profile, InstallationId(UUID.randomUUID().toString()),
-                EnvironmentId("desktop-loopback")), EndpointId.new())
+                EnvironmentId(expectedEnv)), EndpointId.new())
         } else file.read().valueOrFail().preferences
-        if (profile.owner.environment.value != "desktop-loopback" ||
+        if (profile.owner.environment.value != expectedEnv ||
             target.expected != null && profile.endpoint != target.expected) throw Blocked(Issue.CHANGED)
-        val route = Route(profile.owner.inspectionOwner(), profile.endpoint, "http://127.0.0.1:${target.bridge}",
-            "http://127.0.0.1:${target.hub}", version, target.mode)
+        val route = Route(profile.owner.inspectionOwner(), profile.endpoint, "http://$cleanHost:${target.bridge}",
+            "http://$cleanHost:${target.hub}", version, target.mode)
         if (target.create) {
             file.save(null, profile.copy(endpointFingerprint = route.fingerprint)).valueOrFail()
             mutable.value = WorkspaceState(target.copy(create = false, expected = route.endpoint), loading = true)

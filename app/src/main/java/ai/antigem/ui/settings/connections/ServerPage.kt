@@ -213,6 +213,7 @@ internal fun ServerPage(vm: ChatViewModel, nav: SettingsNavigation, visit: Setti
                             add(SERVER_PATHS to Icons.Outlined.FolderOpen)
                         }
                         DirectoryLinks(*links.toTypedArray(), open = nav::serverPage)
+                        WindowsLinkCard()
                     }
                     SERVER_ADDRESSES -> Addresses(vm.isBridgeOnline.collectAsState().value == true, vm.isServerOnline.collectAsState().value == true)
                     SERVER_SECURITY -> Security()

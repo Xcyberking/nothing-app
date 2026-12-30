@@ -3,7 +3,10 @@ package ai.antigem.desktop.shell
 import ai.antigem.desktop.profile.*
 import ai.antigem.desktop.session.DesktopCodexRegistration
 import ai.antigem.desktop.transport.*
+import ai.antigem.desktop.update.WindowsUpdater
 import ai.antigem.domain.model.AgentKind
+import java.awt.Toolkit
+import java.awt.datatransfer.StringSelection
 import ai.antigem.i18n.L
 import ai.antigem.i18n.L.desktopAttach as T
 import ai.antigem.theme.AppColors
@@ -140,6 +143,7 @@ internal fun ConnectionsWorkbench(
     showStatusPanel: Boolean = true,
     onOpenCodex: (() -> Unit)? = null,
     onRequestDisconnect: (() -> Unit)? = null,
+    onQuit: (() -> Unit)? = null,
 ) {
     val state by controller.state.collectAsState()
     val first = remember { FocusRequester() }
@@ -215,7 +219,177 @@ internal fun ConnectionsWorkbench(
         controller.disconnect()
     }
 
+    val localBridge by WindowsLocalBridge.status.collectAsState()
+    val updateState by WindowsUpdater.state.collectAsState()
+    var localUsername by remember { mutableStateOf(localBridge.username) }
+    var phoneHost by remember { mutableStateOf("") }
+    var phonePort by remember { mutableStateOf("1240") }
+    var phoneUser by remember { mutableStateOf("") }
+    var phoneToken by remember { mutableStateOf("") }
+    var phoneBusy by remember { mutableStateOf(false) }
+    var phoneStatus by remember { mutableStateOf<String?>(null) }
+    var phoneError by remember { mutableStateOf<String?>(null) }
+    var copiedHint by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val loaded = WindowsLocalBridge.loadConfig()
+        localUsername = loaded.username
+        WindowsUpdater.checkForUpdates(silent = true)
+    }
+
+    fun copyText(label: String, text: String) {
+        runCatching {
+            Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
+            copiedHint = "$label copied!"
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // 1. Windows Local Mode (Bundled agy_ide_bridge.exe + PowerShell / CMD + Username & 12-char Token)
+        Panel {
+            Heading("Windows Local Mode (${localBridge.shellName})")
+            Note("Run Nothing directly on Windows using your PC's ${localBridge.shellName} terminal & all installed AI providers (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness).")
+            copiedHint?.let { Note(it) }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Field("Username", localUsername, Modifier.weight(1f)) {
+                    localUsername = it.take(32)
+                    WindowsLocalBridge.updateUsername(localUsername)
+                }
+                Field("12-Char Token", localBridge.token, Modifier.weight(1f)) { /* read-only display */ }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { WindowsLocalBridge.regenerateToken() }) { Text("New Token") }
+                OutlinedButton(onClick = {
+                    copyText("Username & Token", "Username: ${localBridge.username}\nToken: ${localBridge.token}\nPort: ${localBridge.bridgePort}")
+                }) { Text("Copy") }
+                OutlinedButton(onClick = { WindowsLocalBridge.openShell() }) { Text("Open ${localBridge.shellName}") }
+            }
+            localBridge.error?.let { Alert(it) }
+            if (localBridge.starting) {
+                Note("Starting bundled Windows bridge (${localBridge.shellName})…")
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    enabled = !localBridge.starting,
+                    onClick = {
+                        scope.launch {
+                            val res = WindowsLocalBridge.startLocal()
+                            if (res.running) {
+                                val bytes = res.token.toByteArray(Charsets.US_ASCII)
+                                controller.attach(
+                                    AttachTarget.Local(
+                                        profile = ProfileId.new(),
+                                        bridge = res.bridgePort,
+                                        hub = res.hubPort,
+                                        create = true,
+                                        mode = if (ws) HubMode.WEBSOCKET else HubMode.HTTP2,
+                                        host = "127.0.0.1",
+                                    ),
+                                    bytes,
+                                )
+                            }
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(if (localBridge.running) "Reconnect Local (${localBridge.bridgePort})" else "Start & Connect Locally")
+                }
+                if (localBridge.running) {
+                    OutlinedButton(onClick = {
+                        controller.disconnect()
+                        WindowsLocalBridge.stop()
+                    }) { Text("Stop") }
+                }
+            }
+            if (localBridge.logs.isNotEmpty() && localBridge.error != null) {
+                Note(localBridge.logs.takeLast(6).joinToString("\n"))
+            }
+        }
+
+        // 2. Connect to Android Phone (Username + 12-Character Token over Wi-Fi)
+        Panel {
+            Heading("Connect to Android Phone (Username + Token)")
+            Note("On Android: Settings → Connections → Windows Link → enable the toggle, copy Phone IP, Port, Username, and 12-char Token, then enter them here to access your phone's chats, Termux agents & projects.")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Field("Phone IP (e.g. 192.168.1.12)", phoneHost, Modifier.weight(2f)) { phoneHost = it.trim() }
+                Field("Port", phonePort, Modifier.weight(1f)) { phonePort = it.filter(Char::isDigit).take(5) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                Field("Username", phoneUser, Modifier.weight(1f)) { phoneUser = it.trim().take(32) }
+                Field("12-Char Token", phoneToken, Modifier.weight(1f)) { phoneToken = it.trim().take(12) }
+            }
+            phoneStatus?.let { Note(it) }
+            phoneError?.let { Alert(it) }
+            if (phoneBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            Button(
+                enabled = !phoneBusy && phoneHost.isNotBlank() && phoneUser.isNotBlank() && phoneToken.length == 12,
+                onClick = {
+                    phoneBusy = true
+                    phoneError = null
+                    phoneStatus = "Verifying Username & Token with phone…"
+                    scope.launch {
+                        val bPort = phonePort.toIntOrNull() ?: 1240
+                        val verify = WindowsLocalBridge.verifyAndroidPhone(phoneHost, bPort, phoneUser, phoneToken)
+                        phoneBusy = false
+                        if (!verify.ok) {
+                            phoneStatus = null
+                            phoneError = verify.error ?: "Verification failed."
+                        } else {
+                            phoneStatus = "Verified ${verify.device.ifBlank { phoneHost }}! Connecting…"
+                            val cleanHost = phoneHost.trim().removePrefix("http://").removePrefix("https://").substringBefore('/').substringBefore(':')
+                            controller.attach(
+                                AttachTarget.Local(
+                                    profile = ProfileId.new(),
+                                    bridge = bPort,
+                                    hub = verify.hubPort,
+                                    create = true,
+                                    mode = HubMode.WEBSOCKET,
+                                    host = cleanHost,
+                                ),
+                                phoneToken.toByteArray(Charsets.US_ASCII),
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Verify & Connect to Phone")
+            }
+        }
+
+        // 3. Built-in Windows Auto-Updater (no manual browser download!)
+        Panel {
+            Heading("Nothing Updates (v${updateState.currentVersion})")
+            updateState.message?.let { Note(it) }
+            updateState.error?.let { Alert(it) }
+            if (updateState.downloading) {
+                val pct = if (updateState.assetSize > 0) (updateState.downloadedBytes.toFloat() / updateState.assetSize).coerceIn(0f, 1f) else 0f
+                val gotMb = String.format("%.1f", updateState.downloadedBytes / 1048576.0)
+                val totMb = if (updateState.assetSize > 0) String.format("%.1f", updateState.assetSize / 1048576.0) else "?"
+                Note("Downloading ${updateState.assetName.orEmpty()} — $gotMb / $totMb MB (${(pct * 100).toInt()}%)")
+                LinearProgressIndicator(progress = { pct }, modifier = Modifier.fillMaxWidth())
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(
+                    enabled = !updateState.checking && !updateState.downloading,
+                    onClick = { scope.launch { WindowsUpdater.checkForUpdates(silent = false) } },
+                ) {
+                    Text(if (updateState.checking) "Checking…" else "Check for Updates")
+                }
+                if (updateState.updateAvailable && updateState.downloadedFile == null && !updateState.downloading) {
+                    Button(onClick = { scope.launch { WindowsUpdater.downloadUpdate() } }) {
+                        Text("Download v${updateState.latestVersion}")
+                    }
+                }
+                if (updateState.downloadedFile != null) {
+                    Button(onClick = { WindowsUpdater.launchInstallerAndQuit { onQuit?.invoke() } }) {
+                        Text("Install & Restart")
+                    }
+                }
+            }
+        }
+
         Panel {
             Heading(T.connections)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {

@@ -125,6 +125,7 @@ fun main(args: Array<String>) {
             if (!closing) {
                 latest = nav.applyToPlacement(latest)
                 controller.close()
+                ai.antigem.desktop.transport.WindowsLocalBridge.stop()
                 captureBounds()
                 closing = true
             }

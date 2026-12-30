@@ -231,6 +231,7 @@ internal fun DesktopShell(
                                     controller.disconnect()
                                 }
                             },
+                            onQuit = quit,
                         )
                     }
                 }

@@ -1,19 +1,16 @@
 {
-  "version_code": 187,
-  "version_name": "4.5.1",
+  "version_code": 188,
+  "version_name": "4.6.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
+    "Added Windows Link on Android (Settings → Connections): generate a Username + 12-character Token to share chats, Termux agents & projects with Nothing for Windows over Wi-Fi",
+    "Windows Desktop now bundles agy_ide_bridge.exe with one-click Local Mode (PowerShell / CMD shell), Username + Token generator, and Android Phone pairing",
+    "Added built-in in-app updater inside Nothing for Windows (check, download with progress bar, and install updates right inside the app)",
+    "All 5 AI coding providers accessible from both Android and Windows with seamless LAN relay authentication",
     "Refreshed About & App Information screens with a new flagship Obsidian orbital banner",
     "Updated README with hero showcase, multi-theme preview, and brand visuals",
     "Upgraded Official Website (xcyberking.github.io/nothing-app) with 9 live switchable themes",
-    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats",
-    "In Codex, /btw follow-ups stay in the same temporary side chat. Codex can use tools and change files with your current permissions. Review approval requests in the side panel",
-    "Tap ↑ beside a queued message to see what’s holding it up and how to proceed. In local and cloud Antigravity chats, you can now send one follow-up at the agent’s next step",
-    "Fixed a bug that could send a queued Codex message twice if you tapped ↑ quickly",
-    "Antigravity cloud chats keep saved messages and pending follow-ups visible while history loads. You can retry loading a chat without resending your message",
-    "Jarvis now tracks long Antigravity cloud tasks more reliably across restarts and recognizes final answers followed by tool or status updates",
-    "Markdown and standalone HTML exports use less memory for long chats. If an export fails, Nothing won’t leave a partial file in Downloads",
-    "The built-in guide now explains how to recover from a missing JADX installation or a “possible zip bomb” warning in REA"
+    "Type /btw followed by a question to ask about the current chat while the agent keeps working. Answers appear in a separate panel in supported Antigravity hub, Claude Code, OpenCode and Codex chats"
   ]
 }

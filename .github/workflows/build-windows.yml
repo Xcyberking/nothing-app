@@ -27,6 +27,11 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: 'agy_ide_bridge/go.mod'
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -60,6 +65,18 @@ jobs:
           )
           print("Generated desktop/desktopApp/src/main/resources/nothing.ico")
           PY
+
+      - name: Build bundled Windows Go bridge (agy_ide_bridge.exe with PowerShell/CMD)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "desktop/desktopApp/src/main/resources/bridge" | Out-Null
+          Push-Location agy_ide_bridge
+          $env:GOOS = "windows"
+          $env:GOARCH = "amd64"
+          $env:CGO_ENABLED = "0"
+          go build -trimpath -ldflags="-s -w" -o "..\desktop\desktopApp\src\main\resources\bridge\agy_ide_bridge.exe" .
+          Pop-Location
+          Get-Item "desktop/desktopApp/src/main/resources/bridge/agy_ide_bridge.exe" | Format-Table Name, Length
 
       - name: Build Windows app-image, EXE Setup installer & MSI installer
         shell: pwsh

@@ -113,8 +113,22 @@ val generateBridgeVersion = tasks.register("generateBridgeVersion") {
     doLast { target.get().asFile.writeText(bridgeVersion(source.asFile)) }
 }
 
+val nothingDesktopVersion: String = run {
+    providers.gradleProperty("desktopVersion").orNull
+        ?: Regex("\"version_name\"\\s*:\\s*\"([0-9]+\\.[0-9]+\\.[0-9]+)\"")
+            .find(rootProject.file("../version.json").readText())?.groupValues?.get(1)
+        ?: "4.6.0"
+}
+
+val generateAppVersion = tasks.register("generateAppVersion") {
+    val target = layout.buildDirectory.file("generated/compatibility/app-version.txt")
+    outputs.file(target)
+    doLast { target.get().asFile.writeText(nothingDesktopVersion) }
+}
+
 tasks.processResources {
     from(generateBridgeVersion)
+    from(generateAppVersion)
     from("../../app/src/main/res/font") {
         include("jetbrains_mono_regular.ttf", "jetbrains_mono_bold.ttf")
         into("fonts")
@@ -170,13 +184,6 @@ dependencies {
 // A temporary Go test binary changes on every opt-in cross-language run.
 tasks.test {
     inputs.property("deviceLinkFixture", providers.environmentVariable("DL03_GO_TEST").orElse(""))
-}
-
-val nothingDesktopVersion: String = run {
-    providers.gradleProperty("desktopVersion").orNull
-        ?: Regex("\"version_name\"\\s*:\\s*\"([0-9]+\\.[0-9]+\\.[0-9]+)\"")
-            .find(rootProject.file("../version.json").readText())?.groupValues?.get(1)
-        ?: "4.5.1"
 }
 
 compose.desktop {

@@ -53,7 +53,19 @@ internal class Route(
     }
 }
 
-internal val HttpUrl.isLocal get() = host == "127.0.0.1" || host == "::1" || host == "localhost"
+internal val HttpUrl.isLocal: Boolean
+    get() = host == "127.0.0.1" || host == "::1" || host == "localhost" || isPrivateLanHost(host)
+
+internal fun isPrivateLanHost(host: String): Boolean {
+    if (host.endsWith(".local", ignoreCase = true)) return true
+    if (host.startsWith("192.168.") || host.startsWith("10.")) return true
+    val parts = host.split('.')
+    if (parts.size == 4 && parts[0] == "172") {
+        val second = parts[1].toIntOrNull() ?: return false
+        return second in 16..31
+    }
+    return false
+}
 
 internal enum class Fault {
     OFFLINE, UNAUTHORIZED, INCOMPATIBLE, MALFORMED, HUB_NOT_READY, HUB_AUTH, REJECTED, UNRESOLVED, ACCOUNT_CHANGED
