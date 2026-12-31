@@ -141,6 +141,10 @@ tasks.processResources {
         include("ic_launcher.png")
         rename("ic_launcher.png", "nothing-icon.png")
     }
+    from("../../app/src/main/res/drawable-nodpi") {
+        include("nothing_about_banner.jpg")
+        rename("nothing_about_banner.jpg", "nothing-about-banner.jpg")
+    }
     from("../../app/src/main/assets/licenses") {
         into("licenses")
     }

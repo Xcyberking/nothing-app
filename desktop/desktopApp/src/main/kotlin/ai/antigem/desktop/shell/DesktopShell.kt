@@ -213,23 +213,12 @@ internal fun DesktopShell(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.widthIn(max = 720.dp).fillMaxWidth()) {
-                        ConnectionsWorkbench(
-                            parent = parent,
+                    Box(Modifier.widthIn(max = 820.dp).fillMaxWidth()) {
+                        WindowsStandaloneHome(
                             controller = controller,
-                            preferences = preferences,
-                            restored = currentRestored,
-                            selected = { ref, endpoint ->
-                                nav.bindProfile(ref)
-                                currentSelected(ref, endpoint)
-                            },
-                            showStatusPanel = true,
                             onOpenCodex = { controller.openCodex() },
-                            onRequestDisconnect = {
-                                nav.requestGuardedAction(T.disconnect) { discard ->
-                                    if (discard) controller.codex.discardCurrentDraft()
-                                    controller.disconnect()
-                                }
+                            onOpenSettings = {
+                                nav.openSettings(DesktopNavigationController.SETTINGS_MAIN, fromDrawer = false)
                             },
                             onQuit = quit,
                         )
