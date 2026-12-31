@@ -80,14 +80,14 @@ internal fun WindowsStandaloneHome(
 
     val heroBanner = remember {
         runCatching {
-            WindowsStandaloneHome::class.java.getResourceAsStream("/nothing-about-banner.jpg")?.use {
+            WindowsSetupManager::class.java.getResourceAsStream("/nothing-about-banner.jpg")?.use {
                 ImageIO.read(it)?.toPainter()
             }
         }.getOrNull()
     }
     val appIcon = remember {
         runCatching {
-            WindowsStandaloneHome::class.java.getResourceAsStream("/nothing-icon.png")?.use {
+            WindowsSetupManager::class.java.getResourceAsStream("/nothing-icon.png")?.use {
                 ImageIO.read(it)?.toPainter()
             }
         }.getOrNull()
