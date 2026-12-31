@@ -125,6 +125,8 @@ fun main(args: Array<String>) {
             if (!closing) {
                 latest = nav.applyToPlacement(latest)
                 controller.close()
+                ai.antigem.desktop.session.WindowsChatEngine.stop()
+                ai.antigem.desktop.host.WindowsHostManager.stopAll()
                 ai.antigem.desktop.transport.WindowsLocalBridge.stop()
                 captureBounds()
                 closing = true

@@ -1,6 +1,7 @@
 package ai.antigem.desktop.transport
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -23,13 +24,12 @@ data class BridgeStatusInfo(
     val modelsCount: Int = 0,
     val modelsPreview: List<String> = emptyList(),
     val signedIn: Boolean = false,
-    val quotaSummary: String = "",
     val error: String? = null,
 )
 
 /**
  * Direct REST client for the bundled local Windows `agy_ide_bridge.exe`.
- * Uses the local auto-generated token silently so Windows users never see ports or tokens.
+ * Uses the exact Go bridge contract: POST /api/auth/start-login -> poll GET /api/auth/login-url ("loginUrl").
  */
 object WindowsBridgeClient {
     private val json = Json { ignoreUnknownKeys = true }
@@ -61,11 +61,8 @@ object WindowsBridgeClient {
             }
             val root = runCatching { json.parseToJsonElement(statusJson).jsonObject }.getOrNull()
             val hubObj = root?.get("hub")?.let { runCatching { it.jsonObject }.getOrNull() }
-            val hubStatus = hubObj?.get("status")?.jsonPrimitive?.content
-                ?: root?.get("status")?.jsonPrimitive?.content
-                ?: "unknown"
-            val signedIn = hubObj?.get("authenticated")?.jsonPrimitive?.content == "true" ||
-                hubObj?.get("signed_in")?.jsonPrimitive?.content == "true"
+            val hubStatus = hubObj?.get("status")?.jsonPrimitive?.content ?: "stopped"
+            val hubActive = hubObj?.get("active")?.jsonPrimitive?.content == "true"
 
             val agyJson = runCatching {
                 http.newCall(request("/api/agy/cli").get().build()).execute().use { r ->
@@ -82,8 +79,7 @@ object WindowsBridgeClient {
                 }
             }.getOrDefault("")
             val modelsList = runCatching {
-                val obj = json.parseToJsonElement(modelsJson)
-                val arr = obj.jsonObject["models"]?.jsonArray ?: return@runCatching emptyList()
+                val arr = json.parseToJsonElement(modelsJson).jsonObject["models"]?.jsonArray ?: return@runCatching emptyList()
                 arr.mapNotNull { el ->
                     el.jsonObject["display_name"]?.jsonPrimitive?.content
                         ?: el.jsonObject["name"]?.jsonPrimitive?.content
@@ -98,8 +94,8 @@ object WindowsBridgeClient {
                 agyInstalled = agyInstalled,
                 agyVersion = agyVersion,
                 modelsCount = modelsList.size,
-                modelsPreview = modelsList.take(8),
-                signedIn = signedIn,
+                modelsPreview = modelsList.take(10),
+                signedIn = hubActive && hubStatus.equals("ready", ignoreCase = true) && modelsList.isNotEmpty(),
             )
         } catch (e: Exception) {
             BridgeStatusInfo(online = false, error = e.message ?: "Could not query local engine")
@@ -113,8 +109,16 @@ object WindowsBridgeClient {
                 .build()
             http.newCall(req).execute().use { r ->
                 val body = r.body?.string().orEmpty()
-                if (!r.isSuccessful) error("HTTP ${r.code}: ${body.take(180)}")
-                "Antigravity CLI install requested ✓"
+                val obj = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+                val ok = obj?.get("success")?.jsonPrimitive?.content == "true"
+                val err = obj?.get("error")?.jsonPrimitive?.content
+                if (!r.isSuccessful || !ok) {
+                    if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                        runCatching { Desktop.getDesktop().browse(URI("https://antigravity.google")) }
+                    }
+                    error(err ?: "Open https://antigravity.google to install the Windows Antigravity CLI, then click Refresh.")
+                }
+                "Antigravity CLI install started ✓"
             }
         }
     }
@@ -126,40 +130,62 @@ object WindowsBridgeClient {
                 .build()
             http.newCall(req).execute().use { r ->
                 val body = r.body?.string().orEmpty()
-                if (!r.isSuccessful) error("HTTP ${r.code}: ${body.take(180)}")
-                "Antigravity CLI update requested ✓"
+                val obj = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
+                val ok = obj?.get("success")?.jsonPrimitive?.content == "true"
+                if (!r.isSuccessful || !ok) {
+                    error(obj?.get("error")?.jsonPrimitive?.content ?: "Update failed (HTTP ${r.code})")
+                }
+                "Antigravity CLI update started ✓"
             }
         }
     }
 
+    /**
+     * Real OAuth sign-in flow matching Android:
+     * 1. POST /api/auth/start-login to kick off AGY Hub login
+     * 2. Poll GET /api/auth/login-url reading JSON field "loginUrl" (camelCase!)
+     * 3. Open the Google OAuth URL in the user's default browser
+     */
     suspend fun startGoogleSignIn(): Result<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val urlJson = http.newCall(request("/api/auth/login-url").get().build()).execute().use { r ->
-                if (!r.isSuccessful) error("Sign-in URL unavailable (HTTP ${r.code}). Make sure Antigravity CLI is installed.")
-                r.body?.string().orEmpty()
+            val st = fetchStatus()
+            if (!st.agyInstalled) {
+                if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                    runCatching { Desktop.getDesktop().browse(URI("https://antigravity.google")) }
+                }
+                error("Antigravity CLI (agy) is not installed on Windows yet. Opened https://antigravity.google — install it and click Refresh.")
             }
-            val obj = json.parseToJsonElement(urlJson).jsonObject
-            val loginUrl = obj["url"]?.jsonPrimitive?.content
-                ?: obj["login_url"]?.jsonPrimitive?.content
-                ?: error("Bridge did not return a sign-in URL.")
-            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-                Desktop.getDesktop().browse(URI(loginUrl))
-            }
-            loginUrl
-        }
-    }
 
-    suspend fun refreshModels(): Result<Int> = withContext(Dispatchers.IO) {
-        runCatching {
-            val req = request("/api/models/refresh")
+            // Step 1: initiate login on AGY Hub
+            val startReq = request("/api/auth/start-login")
                 .post("{}".toRequestBody("application/json".toMediaType()))
                 .build()
-            http.newCall(req).execute().use { r ->
-                if (!r.isSuccessful) error("HTTP ${r.code}")
-                val body = r.body?.string().orEmpty()
-                val arr = runCatching { json.parseToJsonElement(body).jsonObject["models"]?.jsonArray }.getOrNull()
-                arr?.size ?: 0
+            runCatching {
+                http.newCall(startReq).execute().use { it.body?.string() }
             }
+
+            // Step 2: poll GET /api/auth/login-url for camelCase "loginUrl"
+            repeat(20) {
+                val urlJson = runCatching {
+                    http.newCall(request("/api/auth/login-url").get().build()).execute().use { r ->
+                        if (r.isSuccessful) r.body?.string().orEmpty() else ""
+                    }
+                }.getOrDefault("")
+                if (urlJson.isNotBlank()) {
+                    val obj = runCatching { json.parseToJsonElement(urlJson).jsonObject }.getOrNull()
+                    val loginUrl = obj?.get("loginUrl")?.jsonPrimitive?.content
+                        ?: obj?.get("url")?.jsonPrimitive?.content
+                        ?: ""
+                    if (loginUrl.startsWith("http")) {
+                        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+                            Desktop.getDesktop().browse(URI(loginUrl))
+                        }
+                        return@runCatching loginUrl
+                    }
+                }
+                delay(500)
+            }
+            error("Hub did not emit a browser OAuth URL yet (hub status: ${st.hubStatus}). Click 'Open agy in Shell' to sign in directly in PowerShell/CMD.")
         }
     }
 }

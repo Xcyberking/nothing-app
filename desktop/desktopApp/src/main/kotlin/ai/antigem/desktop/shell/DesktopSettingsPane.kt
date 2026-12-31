@@ -88,6 +88,7 @@ internal fun DesktopSettingsPane(
             DesktopNavigationController.SETTINGS_AGENTS -> "AI Agents & Providers"
             DesktopNavigationController.SETTINGS_ANTIGRAVITY -> "Antigravity"
             DesktopNavigationController.SETTINGS_CODEX -> L.desktopNav.settingsCodex
+            DesktopNavigationController.SETTINGS_HOSTED -> "Hosted Servers (/host)"
             DesktopNavigationController.SETTINGS_TERMINAL -> "Terminal & Shell"
             DesktopNavigationController.SETTINGS_PROJECTS -> "Projects & Workspace"
             DesktopNavigationController.SETTINGS_SYSTEM -> "Environment & Tools"
@@ -161,6 +162,10 @@ internal fun DesktopSettingsPane(
                                 SettingsLinkRow(Icons.Outlined.Code, "Codex Settings", "settings-link-codex") {
                                     onNavigateSection(DesktopNavigationController.SETTINGS_CODEX)
                                 }
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
+                                SettingsLinkRow(Icons.Outlined.Public, "Hosted Servers (/host)", "settings-link-hosted") {
+                                    onNavigateSection(DesktopNavigationController.SETTINGS_HOSTED)
+                                }
                             }
                             SettingsCard {
                                 SettingsLinkRow(Icons.Outlined.Palette, L.desktopNav.settingsAppearance, "settings-link-appearance") {
@@ -232,6 +237,14 @@ internal fun DesktopSettingsPane(
 
                         DesktopNavigationController.SETTINGS_CODEX -> {
                             DesktopCodexSettingsContent(workspace)
+                        }
+
+                        DesktopNavigationController.SETTINGS_HOSTED -> {
+                            SettingsCard {
+                                Box(Modifier.padding(16.dp)) {
+                                    DesktopHostedAppsContent()
+                                }
+                            }
                         }
                     }
                 }

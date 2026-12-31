@@ -454,6 +454,7 @@ internal class DesktopNavigationController(
         const val SETTINGS_ANTIGRAVITY = "ANTIGRAVITY"
         const val SETTINGS_CONNECTIONS = "CONNECTIONS"
         const val SETTINGS_CODEX = "CODEX"
+        const val SETTINGS_HOSTED = "HOSTED"
         const val SETTINGS_TERMINAL = "TERMINAL"
         const val SETTINGS_PROJECTS = "PROJECTS"
         const val SETTINGS_SYSTEM = "SYSTEM"
@@ -470,6 +471,7 @@ internal class DesktopNavigationController(
             SETTINGS_ANTIGRAVITY,
             SETTINGS_CONNECTIONS,
             SETTINGS_CODEX,
+            SETTINGS_HOSTED,
             SETTINGS_TERMINAL,
             SETTINGS_PROJECTS,
             SETTINGS_SYSTEM,

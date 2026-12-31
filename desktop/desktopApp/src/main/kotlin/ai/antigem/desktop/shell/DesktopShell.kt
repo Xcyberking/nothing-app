@@ -209,21 +209,13 @@ internal fun DesktopShell(
                     modifier = Modifier.fillMaxSize(),
                 )
             } else {
-                Box(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-                    contentAlignment = Alignment.TopCenter,
-                ) {
-                    Box(Modifier.widthIn(max = 820.dp).fillMaxWidth()) {
-                        WindowsStandaloneHome(
-                            controller = controller,
-                            onOpenCodex = { controller.openCodex() },
-                            onOpenSettings = {
-                                nav.openSettings(DesktopNavigationController.SETTINGS_MAIN, fromDrawer = false)
-                            },
-                            onQuit = quit,
-                        )
-                    }
-                }
+                WindowsChatHome(
+                    controller = controller,
+                    onOpenCodex = { controller.openCodex() },
+                    onOpenSettings = { section ->
+                        nav.openSettings(section, fromDrawer = false)
+                    },
+                )
             }
         }
     }
@@ -361,9 +353,7 @@ internal fun DesktopShell(
                                     )
                                     val sub = when {
                                         codexSnapshot.selectedWorkspace != null -> codexSnapshot.selectedWorkspace!!.name
-                                        workspaceState.attached -> "Windows Ready"
-                                        workspaceState.loading -> "Starting engine…"
-                                        else -> "Windows Desktop"
+                                        else -> java.io.File(ai.antigem.desktop.session.WindowsChatEngine.state.collectAsState().value.selectedProjectDir).name.ifBlank { "home" }
                                     }
                                     Text(
                                         text = sub,
