@@ -1,26 +1,24 @@
 {
-  "version_code": 192,
-  "version_name": "4.9.0",
+  "version_code": 193,
+  "version_name": "5.0.0",
   "min_supported_version_code": 1,
   "is_critical": false,
-  "published_at": "2026-12-31T07:17:30Z",
+  "published_at": "2026-12-31T07:45:21Z",
   "changelog": [
-    "Windows Settings completely upgraded (A to Z): removed Connections clutter and added Antigravity (Google Sign-In, CLI Install/Update & Models), AI Agents (all 5 providers), Codex, Appearance & Themes, Terminal & Shell, Projects, Core Tools Setup, Language, Updates, and About Nothing",
-    "Added WindowsBridgeClient connecting directly to the bundled local Windows Go bridge (agy_ide_bridge.exe) with zero token/port prompts",
-    "Clean standalone Nothing header across Windows with Obsidian orbital About banner and system info",
-    "Nothing for Windows is now a pure standalone PC workspace — zero phone pairing or QR clutter on launch!",
-    "Added Android-style Windows First-Launch Setup Wizard: auto-detects & installs WinGet, Git, Node.js LTS, Python 3, Codex CLI, Claude Code & OpenCode with live console logs",
-    "Refreshed Windows Home with flagship Obsidian orbital hero banner, AI Coding Agents launcher, Projects Workspace folder browser, and PowerShell/CMD quick launch",
-    "Built-in Windows in-app updater continues to check, download, and install updates right inside the app"
+    "Nothing v5.0.0 Windows Phone-Parity Redesign: clean 'What are we building?' chat screen, floating 5-provider picker popup (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness) with live status dots, and rounded bottom composer",
+    "Fixed Antigravity Google sign-in bug ('Bridge did not return a sign-in URL'): now calls POST /api/auth/start-login and polls GET /api/auth/login-url reading the exact camelCase 'loginUrl' field",
+    "Added real Windows /host command (WindowsHostManager): auto-detects and hosts static HTML, Node/Vite/Next, Python Flask/FastAPI, and bots right in PowerShell/CMD with local/LAN URLs, Open Browser, and Stop controls",
+    "Added real standalone CLI chat streaming (WindowsChatEngine) with persisted chat history, /shell <cmd>, /host, and /help slash commands",
+    "Complete A-to-Z Windows Settings matching Android's grouped card layout (Antigravity Account, AI Agents, Codex, Hosted Servers, Appearance & Themes, Terminal & Shell, Projects, Environment Tools, Language, Updates, About Nothing)"
   ],
   "assets": {
-    "Nothing-v4.9.0.apk": {
-      "size": 58691957,
-      "sha256": "d712d0a77d53a1aab84b30ecd67c7063f210010bf1023e8ea4ac6de20c5ce220"
+    "Nothing-v5.0.0.apk": {
+      "size": 58693014,
+      "sha256": "d13a907889fd53b237b118696058dece37fdb868b8028797969aef3ae6655e5f"
     },
-    "Nothing-v4.9.0-chroot.apk": {
-      "size": 58691957,
-      "sha256": "d712d0a77d53a1aab84b30ecd67c7063f210010bf1023e8ea4ac6de20c5ce220"
+    "Nothing-v5.0.0-chroot.apk": {
+      "size": 58693014,
+      "sha256": "d13a907889fd53b237b118696058dece37fdb868b8028797969aef3ae6655e5f"
     }
   }
 }
