@@ -339,7 +339,7 @@ internal fun DesktopShell(
                                 val headerTitle = when {
                                     nav.isSettingsOpen -> L.desktopNav.settingsTitle
                                     codexSnapshot.currentConversation != null -> codexSnapshot.currentConversation!!.title
-                                    else -> L.settings.shell.antigem
+                                    else -> "Nothing"
                                 }
                                 Text(
                                     headerTitle,
@@ -361,10 +361,9 @@ internal fun DesktopShell(
                                     )
                                     val sub = when {
                                         codexSnapshot.selectedWorkspace != null -> codexSnapshot.selectedWorkspace!!.name
-                                        workspaceState.attached && workspaceState.peer != null -> T.peer
-                                        workspaceState.attached -> T.local
-                                        workspaceState.loading -> T.loading
-                                        else -> T.connections
+                                        workspaceState.attached -> "Windows Ready"
+                                        workspaceState.loading -> "Starting engine…"
+                                        else -> "Windows Desktop"
                                     }
                                     Text(
                                         text = sub,

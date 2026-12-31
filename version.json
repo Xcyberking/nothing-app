@@ -1,13 +1,15 @@
 {
-  "version_code": 191,
-  "version_name": "4.8.0",
+  "version_code": 192,
+  "version_name": "4.9.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
+    "Windows Settings completely upgraded (A to Z): removed Connections clutter and added Antigravity (Google Sign-In, CLI Install/Update & Models), AI Agents (all 5 providers), Codex, Appearance & Themes, Terminal & Shell, Projects, Core Tools Setup, Language, Updates, and About Nothing",
+    "Added WindowsBridgeClient connecting directly to the bundled local Windows Go bridge (agy_ide_bridge.exe) with zero token/port prompts",
+    "Clean standalone Nothing header across Windows with Obsidian orbital About banner and system info",
     "Nothing for Windows is now a pure standalone PC workspace — zero phone pairing or QR clutter on launch!",
     "Added Android-style Windows First-Launch Setup Wizard: auto-detects & installs WinGet, Git, Node.js LTS, Python 3, Codex CLI, Claude Code & OpenCode with live console logs",
     "Refreshed Windows Home with flagship Obsidian orbital hero banner, AI Coding Agents launcher, Projects Workspace folder browser, and PowerShell/CMD quick launch",
-    "Built-in Windows in-app updater continues to check, download, and install updates right inside the app",
-    "Includes all latest Android v4.7.1 upstream features (chat folders, continuous PDF reading, redesigned Add to chat menu, voice notes, offline queue & chat presets)"
+    "Built-in Windows in-app updater continues to check, download, and install updates right inside the app"
   ]
 }

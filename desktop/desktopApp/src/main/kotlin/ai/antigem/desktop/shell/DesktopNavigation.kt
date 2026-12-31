@@ -450,16 +450,32 @@ internal class DesktopNavigationController(
     companion object {
         const val SETTINGS_MAIN = "MAIN"
         const val SETTINGS_APPEARANCE = "APPEARANCE"
+        const val SETTINGS_AGENTS = "AGENTS"
+        const val SETTINGS_ANTIGRAVITY = "ANTIGRAVITY"
         const val SETTINGS_CONNECTIONS = "CONNECTIONS"
         const val SETTINGS_CODEX = "CODEX"
+        const val SETTINGS_TERMINAL = "TERMINAL"
+        const val SETTINGS_PROJECTS = "PROJECTS"
+        const val SETTINGS_SYSTEM = "SYSTEM"
+        const val SETTINGS_LANGUAGE = "LANGUAGE"
+        const val SETTINGS_UPDATES = "UPDATES"
+        const val SETTINGS_ABOUT = "ABOUT"
 
         val DEFAULT_ENABLED_MODES: Set<AppViewMode> = setOf(AppViewMode.CHAT)
         val DEFAULT_ENABLED_AGENTS: Set<AgentKind> = setOf(AgentKind.CODEX)
         val DEFAULT_SETTINGS_SECTIONS: Set<String> = setOf(
             SETTINGS_MAIN,
             SETTINGS_APPEARANCE,
+            SETTINGS_AGENTS,
+            SETTINGS_ANTIGRAVITY,
             SETTINGS_CONNECTIONS,
             SETTINGS_CODEX,
+            SETTINGS_TERMINAL,
+            SETTINGS_PROJECTS,
+            SETTINGS_SYSTEM,
+            SETTINGS_LANGUAGE,
+            SETTINGS_UPDATES,
+            SETTINGS_ABOUT,
         )
     }
 }
