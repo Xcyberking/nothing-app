@@ -1,12 +1,21 @@
 {
-  "version_code": 194,
-  "version_name": "5.1.0",
+  "version_code": 195,
+  "version_name": "5.1.1",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Real Provider Auth Gating on Windows: zero fake Ready states — every provider (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness) checks real CLI install, credentials file, or API key",
-    "Exact Android-style centered Sign in / Install card (e.g. 'Sign in to Claude Code' with tinted logo badge, purple/red dot, brand button, and Use API Key dialog) before chatting",
-    "Composer stays locked until the selected provider is actually connected — switch seamlessly between all connected providers right from New Chat",
-    "Added real MCP Servers editor in Settings (backed by /api/mcp/config on the Windows Go bridge) and API key env injection for all CLIs"
+    "Auto-synced latest upstream features into Nothing v5.1.1",
+    "Organize chats in folders on your phone. Move several chats at once, drag a chat to a folder, or undo a move. Filter by folder and project together without changing where your agent works",
+    "In Settings → Chat & navigation → Sidebar, choose how to group chats, customize folder icons and counts, or back up and restore your folder organization",
+    "Open PDFs from chat or Files. Scroll continuously or swipe one page at a time, switch to Sepia or Night, and pick up where you left off. On Android 15 and later, search for text and see matches highlighted",
+    "Ask about a whole PDF page, zoom in to share the visible area, or tap Select area and drag over a detail. Review the image before sending",
+    "Tap + to open the redesigned Add to chat menu. Choose Files to upload a copy from your phone or From workspace to reference the original file",
+    "Share text, links and files from other Android apps into a new or existing chat. Preview screenshots at full size, leave out individual files and edit the draft before sending",
+    "Use + → Chat presets to save a model, project, permission requirements and instructions from a non-cloud chat. Start a new draft from a preset when sharing or pin one to your home screen",
+    "With queue persistence enabled, queue messages while offline. Choose Notify when ready, Manual or Send automatically. Keep Nothing open on the original chat for notifications or automatic delivery",
+    "Find pending messages in + → Offline messages. If a new chat disappeared before its first send, use Recover here in a matching chat to review and send the draft manually",
+    "Record voice notes with the screen locked and pause, resume or save from the notification. Open + → Voice notes to attach a recording or recover audio after an interruption",
+    "Play audio from chats, Files and Mini Apps in the background. Skip ten seconds, change speed or tap Transcribe to request a transcript of a local recording from a compatible agent",
+    "Open Quick actions from Android Quick Settings or the Jarvis orb. Add a home screen widget for your favorite Mini Apps, voice notes and chat presets"
   ]
 }
