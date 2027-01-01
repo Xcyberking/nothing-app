@@ -1585,6 +1585,10 @@ fun ChatScreen(
     }
     val showJarvisShortcut = jarvisEnabled && !isJarvisTextChat
     var showJarvisModeConfirmation by rememberSaveable { mutableStateOf(false) }
+    var showKiloFreeChat by rememberSaveable { mutableStateOf(false) }
+    if (showKiloFreeChat) {
+        ai.antigem.ui.kilo.KiloFreeChatDialog(onDismiss = { showKiloFreeChat = false })
+    }
     val teamList by ai.antigem.data.teams.TeamCore.chatList.collectAsState(context = Dispatchers.Default)
     val newChatAgentPicker: @Composable () -> Unit = {
         val teamMembers by ai.antigem.data.teams.TeamCore.members.collectAsState()
@@ -1602,7 +1606,8 @@ fun ChatScreen(
             statusLabels = agentEntries.associate { it.agent to it.label },
             onNewJarvisChat = if (showJarvisShortcut) { { showJarvisModeConfirmation = true } } else null,
             teamsSelected = linkedTeamMember != null,
-            onOpenTeams = if (teamsAvailable) { { ai.antigem.ui.teams.TeamsOverlayState.showNewChatPicker.value = true } } else null
+            onOpenTeams = if (teamsAvailable) { { ai.antigem.ui.teams.TeamsOverlayState.showNewChatPicker.value = true } } else null,
+            onOpenKiloFree = { showKiloFreeChat = true }
         )
     }
 

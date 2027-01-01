@@ -129,6 +129,10 @@ object WindowsProviderAuth {
         val statuses = LinkedHashMap<String, ProviderStatus>()
         val details = LinkedHashMap<String, String>()
 
+        // Kilo Free AI: always Ready (free OpenAI-compatible gateway, no install/login required)
+        statuses["kilo"] = ProviderStatus.READY
+        details["kilo"] = "Free · upstage/solar-mini-4-5-free"
+
         // Antigravity: requires CLI installed + real authenticated hub session (or Gemini key)
         when {
             !installed("agy") -> {

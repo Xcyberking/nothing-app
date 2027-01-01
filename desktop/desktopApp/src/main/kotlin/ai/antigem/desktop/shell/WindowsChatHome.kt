@@ -65,6 +65,20 @@ private fun kindForId(id: String): AgentKind = when (id) {
     else -> AgentKind.AGY
 }
 
+@Composable
+private fun ProviderLogo(id: String, size: androidx.compose.ui.unit.Dp, bg: Color) {
+    if (id == "kilo") {
+        Box(
+            Modifier.size(size).clip(RoundedCornerShape(size * 0.28f)).background(Color(0xFF10B981).copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Outlined.Bolt, null, tint = Color(0xFF10B981), modifier = Modifier.size(size * 0.72f))
+        }
+    } else {
+        AgentLogo(kindForId(id), Modifier.size(size), background = bg)
+    }
+}
+
 private fun brandTint(id: String): Color = when (id) {
     "claude" -> Color(0xFFD97757)
     "codex" -> Color(0xFF2563EB)
@@ -178,7 +192,7 @@ internal fun WindowsChatHome(
         }
     }
 
-    val activeStatus = auth.statuses[activeAgentId] ?: ProviderStatus.NOT_INSTALLED
+    val activeStatus = if (activeAgentId == "kilo") ProviderStatus.READY else (auth.statuses[activeAgentId] ?: ProviderStatus.NOT_INSTALLED)
     val composerEnabled = activeStatus == ProviderStatus.READY || draft.trimStart().startsWith("/")
 
     fun sendCurrent() {
@@ -241,12 +255,13 @@ internal fun WindowsChatHome(
     }
 
     val agentItems = remember(auth.statuses) {
-        listOf("agy", "claude", "opencode", "codex", "dsh").map { id ->
-            val st = auth.statuses[id] ?: ProviderStatus.NOT_INSTALLED
-            val label = when (st) {
-                ProviderStatus.READY -> "Ready"
-                ProviderStatus.SIGN_IN_REQUIRED -> "Sign in required"
-                ProviderStatus.NOT_INSTALLED -> "Not installed"
+        listOf("agy", "claude", "opencode", "codex", "dsh", "kilo").map { id ->
+            val st = if (id == "kilo") ProviderStatus.READY else (auth.statuses[id] ?: ProviderStatus.NOT_INSTALLED)
+            val label = when {
+                id == "kilo" -> "Free · Ready"
+                st == ProviderStatus.READY -> "Ready"
+                st == ProviderStatus.SIGN_IN_REQUIRED -> "Sign in required"
+                else -> "Not installed"
             }
             val dot = when (st) {
                 ProviderStatus.READY -> AppColors.success
@@ -422,7 +437,7 @@ internal fun WindowsChatHome(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
-                                        AgentLogo(kindForId(id), Modifier.size(24.dp), background = colors.surfaceContainerHigh)
+                                        ProviderLogo(id, 24.dp, colors.surfaceContainerHigh)
                                         Column(Modifier.weight(1f)) {
                                             Text(name, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = colors.onSurface)
                                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -460,7 +475,7 @@ internal fun WindowsChatHome(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            AgentLogo(kindForId(activeAgentId), Modifier.size(18.dp), background = colors.surfaceContainer)
+                            ProviderLogo(activeAgentId, 18.dp, colors.surfaceContainer)
                             Text(activeAgentName, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = colors.onSurface)
                             Icon(Icons.Default.KeyboardArrowDown, null, modifier = Modifier.size(18.dp), tint = colors.onSurfaceVariant)
                         }

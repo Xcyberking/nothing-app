@@ -223,6 +223,12 @@ object WindowsChatEngine {
             return@withContext
         }
 
+        // Kilo Free AI (real SSE streaming via https://api.kilo.ai/api/gateway/chat/completions)
+        if (thread.agentId == "kilo") {
+            streamKiloFree(thread.id)
+            return@withContext
+        }
+
         // Route to selected AI provider CLI — require REAL install & auth (no fake local fallback!)
         val agent = thread.agentId
         val st = WindowsProviderAuth.statusOf(agent)
@@ -295,12 +301,78 @@ object WindowsChatEngine {
         }
     }
 
+    private fun streamKiloFree(threadId: String) {
+        _state.value = _state.value.copy(streaming = true)
+        appendMessage(threadId, LocalChatMsg(role = "assistant", text = "Thinking…"))
+        val acc = StringBuilder()
+        var conn: java.net.HttpURLConnection? = null
+        try {
+            val msgs = _state.value.threads.firstOrNull { it.id == threadId }?.messages.orEmpty()
+                .filter { it.role == "user" || (it.role == "assistant" && it.text != "Thinking…") }
+                .takeLast(30)
+            val jsonMsgs = kotlinx.serialization.json.buildJsonArray {
+                msgs.forEach { m ->
+                    add(kotlinx.serialization.json.buildJsonObject {
+                        put("role", kotlinx.serialization.json.JsonPrimitive(m.role))
+                        put("content", kotlinx.serialization.json.JsonPrimitive(m.text))
+                    })
+                }
+            }
+            val payload = kotlinx.serialization.json.buildJsonObject {
+                put("model", kotlinx.serialization.json.JsonPrimitive("upstage/solar-mini-4-5-free"))
+                put("messages", jsonMsgs)
+                put("stream", kotlinx.serialization.json.JsonPrimitive(true))
+            }.toString()
+            conn = (java.net.URL("https://api.kilo.ai/api/gateway/chat/completions").openConnection() as java.net.HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 15_000
+                readTimeout = 90_000
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("Accept", "text/event-stream")
+                setRequestProperty("User-Agent", "Nothing-Desktop/1.0")
+            }
+            conn.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                val errBody = conn.errorStream?.bufferedReader()?.use { it.readText() }.orEmpty().take(240)
+                updateLastAssistant(threadId, "HTTP $code: $errBody")
+                return
+            }
+            conn.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                val parser = Json { ignoreUnknownKeys = true }
+                while (_state.value.streaming) {
+                    val line = reader.readLine() ?: break
+                    if (!line.startsWith("data:")) continue
+                    val data = line.removePrefix("data:").trim()
+                    if (data == "[DONE]") break
+                    if (data.isEmpty()) continue
+                    val obj = runCatching { parser.parseToJsonElement(data) as? kotlinx.serialization.json.JsonObject }.getOrNull() ?: continue
+                    val choices = obj["choices"] as? kotlinx.serialization.json.JsonArray ?: continue
+                    val first = choices.firstOrNull() as? kotlinx.serialization.json.JsonObject ?: continue
+                    val delta = first["delta"] as? kotlinx.serialization.json.JsonObject ?: continue
+                    val piece = (delta["content"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                    if (piece.isNotEmpty()) {
+                        acc.append(piece)
+                        updateLastAssistant(threadId, acc.toString())
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            updateLastAssistant(threadId, "Kilo Free error: ${e.message}")
+        } finally {
+            runCatching { conn?.disconnect() }
+            _state.value = _state.value.copy(streaming = false)
+        }
+    }
+
     fun agentName(id: String): String = when (id) {
         "agy" -> "Antigravity"
         "claude" -> "Claude Code"
         "opencode" -> "OpenCode"
         "codex" -> "Codex"
         "dsh" -> "DeepSeek Harness"
+        "kilo" -> "Kilo Free"
         else -> id
     }
 }
