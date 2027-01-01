@@ -1,6 +1,8 @@
 package ai.antigem.desktop.shell
 
 import ai.antigem.data.agent.codex.CodexPolicy
+import ai.antigem.desktop.auth.ProviderStatus
+import ai.antigem.desktop.auth.WindowsProviderAuth
 import ai.antigem.desktop.profile.DesktopAppearancePrefs
 import ai.antigem.desktop.profile.DesktopThemeMode
 import ai.antigem.desktop.profile.EndpointId
@@ -88,6 +90,7 @@ internal fun DesktopSettingsPane(
             DesktopNavigationController.SETTINGS_AGENTS -> "AI Agents & Providers"
             DesktopNavigationController.SETTINGS_ANTIGRAVITY -> "Antigravity"
             DesktopNavigationController.SETTINGS_CODEX -> L.desktopNav.settingsCodex
+            DesktopNavigationController.SETTINGS_MCP -> "MCP Servers"
             DesktopNavigationController.SETTINGS_HOSTED -> "Hosted Servers (/host)"
             DesktopNavigationController.SETTINGS_TERMINAL -> "Terminal & Shell"
             DesktopNavigationController.SETTINGS_PROJECTS -> "Projects & Workspace"
@@ -161,6 +164,10 @@ internal fun DesktopSettingsPane(
                                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
                                 SettingsLinkRow(Icons.Outlined.Code, "Codex Settings", "settings-link-codex") {
                                     onNavigateSection(DesktopNavigationController.SETTINGS_CODEX)
+                                }
+                                HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
+                                SettingsLinkRow(Icons.Outlined.Extension, "MCP Servers", "settings-link-mcp") {
+                                    onNavigateSection(DesktopNavigationController.SETTINGS_MCP)
                                 }
                                 HorizontalDivider(color = colors.outlineVariant.copy(alpha = 0.5f))
                                 SettingsLinkRow(Icons.Outlined.Public, "Hosted Servers (/host)", "settings-link-hosted") {
@@ -237,6 +244,10 @@ internal fun DesktopSettingsPane(
 
                         DesktopNavigationController.SETTINGS_CODEX -> {
                             DesktopCodexSettingsContent(workspace)
+                        }
+
+                        DesktopNavigationController.SETTINGS_MCP -> {
+                            DesktopMcpSettingsContent()
                         }
 
                         DesktopNavigationController.SETTINGS_HOSTED -> {
@@ -738,6 +749,67 @@ private fun DesktopAboutSettingsContent() {
                 OutlinedButton(onClick = { WindowsSetupManager.openUrl("https://xcyberking.github.io/nothing-app/") }) { Text("Official Website") }
                 OutlinedButton(onClick = { WindowsSetupManager.openUrl("https://github.com/Xcyberking/nothing-app") }) { Text("GitHub") }
             }
+        }
+    }
+}
+
+@Composable
+private fun DesktopMcpSettingsContent() {
+    val scope = rememberCoroutineScope()
+    var path by remember { mutableStateOf("") }
+    var content by remember { mutableStateOf("{\n  \"mcpServers\": {}\n}") }
+    var busy by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    var err by remember { mutableStateOf<String?>(null) }
+
+    fun load() {
+        scope.launch {
+            busy = true; err = null
+            WindowsProviderAuth.loadMcpConfig()
+                .onSuccess { (p, c) ->
+                    path = p
+                    if (c.isNotBlank()) content = c
+                }
+                .onFailure { err = it.message }
+            busy = false
+        }
+    }
+
+    LaunchedEffect(Unit) { load() }
+
+    SettingsCard {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("MCP Servers Configuration", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                    if (path.isNotBlank()) Text(path, fontFamily = ChatMono, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                OutlinedButton(enabled = !busy, onClick = ::load) { Text("Reload") }
+            }
+            if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
+            msg?.let { Text(it, color = AppColors.success, style = MaterialTheme.typography.bodySmall) }
+            err?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+            OutlinedTextField(
+                value = content,
+                onValueChange = { content = it },
+                label = { Text("mcp_config.json") },
+                textStyle = LocalTextStyle.current.copy(fontFamily = ChatMono, fontSize = 12.sp),
+                minLines = 10,
+                maxLines = 22,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(
+                enabled = !busy,
+                onClick = {
+                    scope.launch {
+                        busy = true; msg = null; err = null
+                        WindowsProviderAuth.saveMcpConfig(content)
+                            .onSuccess { msg = it }
+                            .onFailure { err = it.message }
+                        busy = false
+                    }
+                },
+            ) { Text("Save MCP Config") }
         }
     }
 }

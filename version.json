@@ -1,13 +1,12 @@
 {
-  "version_code": 193,
-  "version_name": "5.0.0",
+  "version_code": 194,
+  "version_name": "5.1.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Nothing v5.0.0 Windows Phone-Parity Redesign: clean 'What are we building?' chat screen, floating 5-provider picker popup (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness) with live status dots, and rounded bottom composer",
-    "Fixed Antigravity Google sign-in bug ('Bridge did not return a sign-in URL'): now calls POST /api/auth/start-login and polls GET /api/auth/login-url reading the exact camelCase 'loginUrl' field",
-    "Added real Windows /host command (WindowsHostManager): auto-detects and hosts static HTML, Node/Vite/Next, Python Flask/FastAPI, and bots right in PowerShell/CMD with local/LAN URLs, Open Browser, and Stop controls",
-    "Added real standalone CLI chat streaming (WindowsChatEngine) with persisted chat history, /shell <cmd>, /host, and /help slash commands",
-    "Complete A-to-Z Windows Settings matching Android's grouped card layout (Antigravity Account, AI Agents, Codex, Hosted Servers, Appearance & Themes, Terminal & Shell, Projects, Environment Tools, Language, Updates, About Nothing)"
+    "Real Provider Auth Gating on Windows: zero fake Ready states — every provider (Antigravity, Claude Code, OpenCode, Codex, DeepSeek Harness) checks real CLI install, credentials file, or API key",
+    "Exact Android-style centered Sign in / Install card (e.g. 'Sign in to Claude Code' with tinted logo badge, purple/red dot, brand button, and Use API Key dialog) before chatting",
+    "Composer stays locked until the selected provider is actually connected — switch seamlessly between all connected providers right from New Chat",
+    "Added real MCP Servers editor in Settings (backed by /api/mcp/config on the Windows Go bridge) and API key env injection for all CLIs"
   ]
 }

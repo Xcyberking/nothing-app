@@ -1,10 +1,11 @@
 package ai.antigem.desktop.shell
 
+import ai.antigem.desktop.auth.ProviderStatus
+import ai.antigem.desktop.auth.WindowsProviderAuth
 import ai.antigem.desktop.host.WindowsHostManager
 import ai.antigem.desktop.profile.ProfileId
 import ai.antigem.desktop.session.LocalChatMsg
 import ai.antigem.desktop.session.WindowsChatEngine
-import ai.antigem.desktop.setup.ToolCategory
 import ai.antigem.desktop.setup.WindowsSetupManager
 import ai.antigem.desktop.transport.BridgeStatusInfo
 import ai.antigem.desktop.transport.HubMode
@@ -38,7 +39,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
@@ -49,6 +49,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,12 +65,39 @@ private fun kindForId(id: String): AgentKind = when (id) {
     else -> AgentKind.AGY
 }
 
+private fun brandTint(id: String): Color = when (id) {
+    "claude" -> Color(0xFFD97757)
+    "codex" -> Color(0xFF2563EB)
+    "agy" -> Color(0xFF2563EB)
+    "opencode" -> Color(0xFF27272A)
+    "dsh" -> Color(0xFF3B82F6)
+    else -> Color(0xFF2563EB)
+}
+
+private fun signInSubtitle(id: String): String = when (id) {
+    "claude" -> "Use your Claude Pro or Max subscription, or an Anthropic Console account, to chat with Claude Code."
+    "codex" -> "Sign in with your ChatGPT / OpenAI account, or add an OpenAI API key, to chat with Codex."
+    "agy" -> "Sign in with your Google account to connect Antigravity and unlock Gemini models."
+    "opencode" -> "Connect OpenRouter, OpenAI, Anthropic, or Gemini to chat with OpenCode."
+    "dsh" -> "Add your DeepSeek, OpenAI, Anthropic, or Gemini API key to chat with DeepSeek Harness."
+    else -> "Connect your account to start chatting."
+}
+
+private fun keyLabelFor(id: String): String = when (id) {
+    "claude" -> "Anthropic API Key (sk-ant-…)"
+    "codex" -> "OpenAI API Key (sk-…)"
+    "agy" -> "Gemini API Key (AIza…)"
+    "opencode" -> "OpenRouter API Key (sk-or-…)"
+    "dsh" -> "DeepSeek API Key (sk-…)"
+    else -> "API Key"
+}
+
 /**
- * Phone-identical Nothing Chat Home for Windows:
- * - Centered "What are we building?" empty state
- * - Floating Agent Picker pill & rounded popup with all 5 providers & live status dots
- * - Rounded bottom composer with +, tune, model pill, shell launcher, and send/stop
- * - Real streaming CLI chat, built-in `/host` server hosting in PowerShell/CMD, and `/shell`
+ * Real phone-identical Nothing Chat Home for Windows:
+ * - Zero fake local mode: every provider shows real Ready / Sign in required / Not installed status
+ * - Exact centered Sign in / Install card matching Android Screenshot #2
+ * - Floating 5-provider picker popup matching Android Screenshot #1
+ * - Built-in API key dialog, OAuth login, MCP Servers access, /host, and /shell
  */
 @Composable
 internal fun WindowsChatHome(
@@ -81,6 +109,7 @@ internal fun WindowsChatHome(
     val colors = MaterialTheme.colorScheme
     val chat by WindowsChatEngine.state.collectAsState()
     val setup by WindowsSetupManager.state.collectAsState()
+    val auth by WindowsProviderAuth.state.collectAsState()
     val localBridge by WindowsLocalBridge.status.collectAsState()
     val ws by controller.state.collectAsState()
 
@@ -88,6 +117,8 @@ internal fun WindowsChatHome(
     var showAgentPicker by remember { mutableStateOf(false) }
     var showPlusMenu by remember { mutableStateOf(false) }
     var showHostedSheet by remember { mutableStateOf(false) }
+    var apiKeyDialogFor by remember { mutableStateOf<String?>(null) }
+    var apiKeyInput by remember { mutableStateOf("") }
     var agyInfo by remember { mutableStateOf(BridgeStatusInfo()) }
     var notice by remember { mutableStateOf<String?>(null) }
     var autoStarted by remember { mutableStateOf(false) }
@@ -113,17 +144,32 @@ internal fun WindowsChatHome(
         )
     }
 
+    suspend fun refreshAllStatuses() {
+        WindowsSetupManager.scan()
+        agyInfo = WindowsBridgeClient.fetchStatus()
+        WindowsProviderAuth.refresh(agyInfo)
+    }
+
     LaunchedEffect(Unit) {
         WindowsLocalBridge.loadConfig()
-        launch { WindowsSetupManager.scan() }
+        launch {
+            WindowsSetupManager.scan()
+            WindowsProviderAuth.refresh(agyInfo)
+        }
         if (!autoStarted && !ws.attached && !ws.loading && WindowsLocalBridge.hasBundledBridge()) {
             autoStarted = true
             val res = WindowsLocalBridge.startLocal()
             if (res.running) attachLocal(res)
             agyInfo = WindowsBridgeClient.fetchStatus()
+            WindowsProviderAuth.refresh(agyInfo)
         } else if (localBridge.running) {
             agyInfo = WindowsBridgeClient.fetchStatus()
+            WindowsProviderAuth.refresh(agyInfo)
         }
+    }
+
+    LaunchedEffect(setup.items, agyInfo) {
+        WindowsProviderAuth.refresh(agyInfo)
     }
 
     LaunchedEffect(messages.size, messages.lastOrNull()?.text?.length) {
@@ -132,109 +178,90 @@ internal fun WindowsChatHome(
         }
     }
 
+    val activeStatus = auth.statuses[activeAgentId] ?: ProviderStatus.NOT_INSTALLED
+    val composerEnabled = activeStatus == ProviderStatus.READY || draft.trimStart().startsWith("/")
+
     fun sendCurrent() {
         val text = draft.trim()
         if (text.isEmpty() || chat.streaming) return
-        if (text.equals("/host", ignoreCase = true) || text.startsWith("/host ", ignoreCase = true)) {
-            draft = ""
-            scope.launch { WindowsChatEngine.send(text) }
+        if (!composerEnabled) {
+            notice = "Please sign in or connect $activeAgentName first."
             return
         }
         draft = ""
         scope.launch { WindowsChatEngine.send(text) }
     }
 
-    val agentItems = remember(setup.items, agyInfo) {
-        listOf("agy", "claude", "opencode", "codex", "dsh").map { id ->
-            val found = setup.items.firstOrNull { it.id == id }
-            val installed = if (id == "agy") (found?.installed == true || agyInfo.agyInstalled) else (found?.installed == true)
-            val statusLabel = when {
-                !installed -> "Not installed"
-                id == "agy" && !agyInfo.signedIn && agyInfo.online -> "Sign in required"
-                else -> "Ready"
+    fun triggerSignIn(id: String) {
+        when (id) {
+            "agy" -> scope.launch {
+                notice = "Starting Antigravity Google sign-in…"
+                WindowsBridgeClient.startGoogleSignIn()
+                    .onSuccess { notice = "Opened Google sign-in in your browser ✓" }
+                    .onFailure { notice = it.message }
             }
-            val dotColor = when (statusLabel) {
-                "Ready" -> AppColors.success
-                "Sign in required" -> Color(0xFF9333EA)
-                else -> AppColors.danger
+            "claude" -> {
+                notice = "Opened Claude Code sign-in in your shell. Complete login there, then click Refresh."
+                WindowsSetupManager.launchInShell("claude auth login || claude")
             }
-            Triple(id, WindowsChatEngine.agentName(id), statusLabel to dotColor)
+            "codex" -> {
+                notice = "Opened Codex sign-in in your shell. Complete login there, then click Refresh."
+                WindowsSetupManager.launchInShell("codex login || codex")
+            }
+            "opencode" -> {
+                apiKeyInput = auth.keys.openrouterApiKey
+                apiKeyDialogFor = "opencode"
+            }
+            "dsh" -> {
+                apiKeyInput = auth.keys.deepseekApiKey
+                apiKeyDialogFor = "dsh"
+            }
         }
     }
 
-    val currentAgentStatus = agentItems.firstOrNull { it.first == activeAgentId }?.third?.first ?: "Not installed"
+    fun triggerInstall(id: String) {
+        val item = setup.items.firstOrNull { it.id == id }
+        if (item?.installCmd != null) {
+            scope.launch {
+                notice = "Installing ${item.name}…"
+                WindowsSetupManager.install(item)
+                refreshAllStatuses()
+                notice = WindowsSetupManager.state.value.lastMessage ?: WindowsSetupManager.state.value.lastError
+            }
+        } else if (id == "agy") {
+            scope.launch {
+                WindowsBridgeClient.installAgyCli()
+                    .onSuccess { notice = it }
+                    .onFailure { notice = it.message }
+                refreshAllStatuses()
+            }
+        } else {
+            onOpenSettings(DesktopNavigationController.SETTINGS_AGENTS)
+        }
+    }
+
+    val agentItems = remember(auth.statuses) {
+        listOf("agy", "claude", "opencode", "codex", "dsh").map { id ->
+            val st = auth.statuses[id] ?: ProviderStatus.NOT_INSTALLED
+            val label = when (st) {
+                ProviderStatus.READY -> "Ready"
+                ProviderStatus.SIGN_IN_REQUIRED -> "Sign in required"
+                ProviderStatus.NOT_INSTALLED -> "Not installed"
+            }
+            val dot = when (st) {
+                ProviderStatus.READY -> AppColors.success
+                ProviderStatus.SIGN_IN_REQUIRED -> Color(0xFF9333EA)
+                ProviderStatus.NOT_INSTALLED -> AppColors.danger
+            }
+            Triple(id, WindowsChatEngine.agentName(id), label to dot)
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(colors.background)) {
         Column(Modifier.fillMaxSize()) {
-            // Center Area: Phone-identical "What are we building?" or live chat feed
+            // Center Area: Exact phone-style Sign in / Install card OR "What are we building?" OR live chat
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                if (messages.isEmpty()) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.padding(24.dp),
-                    ) {
-                        Text(
-                            "What are we building?",
-                            fontSize = 30.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = (-0.5).sp,
-                            color = colors.onBackground,
-                        )
-                        if (currentAgentStatus != "Ready") {
-                            Surface(
-                                shape = RoundedCornerShape(999.dp),
-                                color = colors.surfaceContainer,
-                                modifier = Modifier.border(1.dp, colors.outlineVariant, RoundedCornerShape(999.dp)),
-                            ) {
-                                Row(
-                                    Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    Text(
-                                        "$activeAgentName · $currentAgentStatus",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colors.onSurfaceVariant,
-                                    )
-                                    TextButton(
-                                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                        onClick = {
-                                            if (currentAgentStatus == "Sign in required") {
-                                                scope.launch {
-                                                    notice = "Starting Google sign-in…"
-                                                    WindowsBridgeClient.startGoogleSignIn()
-                                                        .onSuccess { notice = "Opened Google sign-in in browser ✓" }
-                                                        .onFailure { notice = it.message }
-                                                }
-                                            } else {
-                                                val item = setup.items.firstOrNull { it.id == activeAgentId }
-                                                if (item?.installCmd != null) {
-                                                    scope.launch {
-                                                        notice = "Installing ${item.name}…"
-                                                        WindowsSetupManager.install(item)
-                                                        notice = WindowsSetupManager.state.value.lastMessage
-                                                            ?: WindowsSetupManager.state.value.lastError
-                                                    }
-                                                } else {
-                                                    onOpenSettings(DesktopNavigationController.SETTINGS_ANTIGRAVITY)
-                                                }
-                                            }
-                                        },
-                                    ) {
-                                        Text(
-                                            if (currentAgentStatus == "Sign in required") "Sign In" else "Install",
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        notice?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.primary)
-                        }
-                    }
-                } else {
+                if (messages.isNotEmpty()) {
                     LazyColumn(
                         state = listState,
                         modifier = Modifier.fillMaxSize(),
@@ -245,10 +272,119 @@ internal fun WindowsChatHome(
                             ChatBubbleRow(msg)
                         }
                     }
+                } else if (activeStatus != ProviderStatus.READY) {
+                    // EXACT Android Screenshot #2 centered Sign-in / Install view!
+                    val isMissing = activeStatus == ProviderStatus.NOT_INSTALLED
+                    val dotColor = if (isMissing) AppColors.danger else Color(0xFF9333EA)
+                    val accent = brandTint(activeAgentId)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
+                        modifier = Modifier.widthIn(max = 420.dp).padding(horizontal = 28.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.BottomEnd) {
+                            Box(
+                                Modifier
+                                    .size(84.dp)
+                                    .clip(CircleShape)
+                                    .background(accent.copy(alpha = 0.14f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AgentLogo(kindForId(activeAgentId), Modifier.size(44.dp), background = Color.Transparent)
+                            }
+                            Box(
+                                Modifier
+                                    .size(22.dp)
+                                    .clip(CircleShape)
+                                    .background(colors.background)
+                                    .padding(3.dp)
+                                    .clip(CircleShape)
+                                    .background(dotColor)
+                            )
+                        }
+                        Text(
+                            if (isMissing) "Install $activeAgentName" else "Sign in to $activeAgentName",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.onBackground,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            if (isMissing)
+                                "Install $activeAgentName CLI to connect your account and start chatting on Windows."
+                            else signInSubtitle(activeAgentId),
+                            fontSize = 14.sp,
+                            lineHeight = 20.sp,
+                            color = colors.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Button(
+                            enabled = setup.installingId == null,
+                            onClick = { if (isMissing) triggerInstall(activeAgentId) else triggerSignIn(activeAgentId) },
+                            colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = Color.White),
+                            shape = RoundedCornerShape(14.dp),
+                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                        ) {
+                            Text(
+                                when {
+                                    setup.installingId == activeAgentId -> "Installing…"
+                                    isMissing -> "Install"
+                                    else -> "Sign in"
+                                },
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (!isMissing) {
+                                TextButton(onClick = {
+                                    apiKeyInput = when (activeAgentId) {
+                                        "claude" -> auth.keys.anthropicApiKey
+                                        "codex" -> auth.keys.openaiApiKey
+                                        "agy" -> auth.keys.geminiApiKey
+                                        "opencode" -> auth.keys.openrouterApiKey
+                                        "dsh" -> auth.keys.deepseekApiKey
+                                        else -> ""
+                                    }
+                                    apiKeyDialogFor = activeAgentId
+                                }) { Text("Use API Key") }
+                            }
+                            TextButton(onClick = {
+                                scope.launch {
+                                    refreshAllStatuses()
+                                    notice = "Status refreshed."
+                                }
+                            }) { Text("Refresh Status") }
+                        }
+                        if (setup.installingId == activeAgentId) {
+                            LinearProgressIndicator(Modifier.width(200.dp))
+                        }
+                        notice?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.primary, textAlign = TextAlign.Center)
+                        }
+                    }
+                } else {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(24.dp),
+                    ) {
+                        Text(
+                            "What are we building?",
+                            fontSize = 30.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = (-0.5).sp,
+                            color = colors.onBackground,
+                        )
+                        notice?.let {
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = colors.primary)
+                        }
+                    }
                 }
             }
 
-            // Floating Agent Picker Popup (mirrors Android Screenshot 3!)
+            // Floating Agent Picker Popup + Pill + Composer
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -277,6 +413,7 @@ internal fun WindowsChatHome(
                                             .clickable {
                                                 WindowsChatEngine.selectAgent(id)
                                                 showAgentPicker = false
+                                                notice = null
                                                 if (id == "codex" && ws.attached && statusText == "Ready") {
                                                     onOpenCodex()
                                                 }
@@ -298,7 +435,7 @@ internal fun WindowsChatHome(
                                 }
                                 HorizontalDivider(Modifier.padding(horizontal = 14.dp, vertical = 4.dp), color = colors.outlineVariant.copy(alpha = 0.5f))
                                 Text(
-                                    "Tap any provider to switch · Install in Settings → Agents",
+                                    "Switch providers anytime · Configure MCP in Settings",
                                     fontSize = 11.sp,
                                     color = colors.onSurfaceVariant,
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -307,7 +444,7 @@ internal fun WindowsChatHome(
                         }
                     }
 
-                    // Agent Pill Selector (mirrors Android Screenshot 2!)
+                    // Agent Pill Selector
                     Surface(
                         shape = RoundedCornerShape(999.dp),
                         color = colors.surfaceContainer,
@@ -329,7 +466,7 @@ internal fun WindowsChatHome(
                         }
                     }
 
-                    // Rounded Bottom Composer Box (mirrors Android Screenshot 2!)
+                    // Rounded Bottom Composer Box
                     Surface(
                         shape = RoundedCornerShape(26.dp),
                         color = colors.surfaceContainer,
@@ -343,7 +480,10 @@ internal fun WindowsChatHome(
                             Box(Modifier.fillMaxWidth().heightIn(min = 38.dp, max = 140.dp)) {
                                 if (draft.isEmpty()) {
                                     Text(
-                                        "Reply to $activeAgentName… (or /host, /shell, /help)",
+                                        if (activeStatus == ProviderStatus.READY)
+                                            "Reply to $activeAgentName… (or /host, /shell, /help)"
+                                        else
+                                            "Sign in to $activeAgentName first… (or use /host, /shell)",
                                         color = colors.onSurfaceVariant.copy(alpha = 0.75f),
                                         fontSize = 15.sp,
                                     )
@@ -383,19 +523,19 @@ internal fun WindowsChatHome(
                                             },
                                         )
                                         DropdownMenuItem(
+                                            text = { Text("MCP Servers") },
+                                            leadingIcon = { Icon(Icons.Outlined.Extension, null) },
+                                            onClick = {
+                                                showPlusMenu = false
+                                                onOpenSettings(DesktopNavigationController.SETTINGS_MCP)
+                                            },
+                                        )
+                                        DropdownMenuItem(
                                             text = { Text("Open ${localBridge.shellName}") },
                                             leadingIcon = { Icon(Icons.Outlined.Terminal, null) },
                                             onClick = {
                                                 showPlusMenu = false
                                                 WindowsSetupManager.launchInShell(dir = File(chat.selectedProjectDir))
-                                            },
-                                        )
-                                        DropdownMenuItem(
-                                            text = { Text("Open Projects Folder") },
-                                            leadingIcon = { Icon(Icons.Outlined.FolderOpen, null) },
-                                            onClick = {
-                                                showPlusMenu = false
-                                                WindowsSetupManager.openProjectsFolder(File(chat.selectedProjectDir))
                                             },
                                         )
                                         DropdownMenuItem(
@@ -437,15 +577,15 @@ internal fun WindowsChatHome(
                                     }
                                 } else {
                                     IconButton(
-                                        enabled = draft.isNotBlank(),
+                                        enabled = draft.isNotBlank() && composerEnabled,
                                         onClick = ::sendCurrent,
                                         modifier = Modifier.size(36.dp).clip(CircleShape)
-                                            .background(if (draft.isNotBlank()) colors.primary else colors.surfaceContainerHighest),
+                                            .background(if (draft.isNotBlank() && composerEnabled) colors.primary else colors.surfaceContainerHighest),
                                     ) {
                                         Icon(
                                             Icons.AutoMirrored.Filled.Send,
                                             "Send",
-                                            tint = if (draft.isNotBlank()) colors.onPrimary else colors.onSurfaceVariant,
+                                            tint = if (draft.isNotBlank() && composerEnabled) colors.onPrimary else colors.onSurfaceVariant,
                                             modifier = Modifier.size(18.dp),
                                         )
                                     }
@@ -456,6 +596,44 @@ internal fun WindowsChatHome(
                 }
             }
         }
+    }
+
+    // Real API Key Dialog
+    apiKeyDialogFor?.let { pid ->
+        AlertDialog(
+            onDismissRequest = { apiKeyDialogFor = null },
+            title = { Text("Connect ${WindowsChatEngine.agentName(pid)}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Paste your real API key below. It is saved locally in %LOCALAPPDATA%\\Nothing\\provider-keys.json.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = apiKeyInput,
+                        onValueChange = { apiKeyInput = it.trim() },
+                        label = { Text(keyLabelFor(pid)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = apiKeyInput.isNotBlank(),
+                    onClick = {
+                        WindowsProviderAuth.setKeyForProvider(pid, apiKeyInput)
+                        WindowsProviderAuth.refresh(agyInfo)
+                        apiKeyDialogFor = null
+                        notice = "${WindowsChatEngine.agentName(pid)} connected ✓"
+                    },
+                ) { Text("Connect") }
+            },
+            dismissButton = {
+                TextButton(onClick = { apiKeyDialogFor = null }) { Text("Cancel") }
+            },
+        )
     }
 
     if (showHostedSheet) {

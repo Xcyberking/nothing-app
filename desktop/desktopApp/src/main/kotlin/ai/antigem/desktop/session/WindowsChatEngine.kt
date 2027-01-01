@@ -1,5 +1,7 @@
 package ai.antigem.desktop.session
 
+import ai.antigem.desktop.auth.ProviderStatus
+import ai.antigem.desktop.auth.WindowsProviderAuth
 import ai.antigem.desktop.host.WindowsHostManager
 import ai.antigem.desktop.setup.WindowsSetupManager
 import kotlinx.coroutines.Dispatchers
@@ -221,16 +223,25 @@ object WindowsChatEngine {
             return@withContext
         }
 
-        // Route to selected AI provider CLI
+        // Route to selected AI provider CLI — require REAL install & auth (no fake local fallback!)
         val agent = thread.agentId
-        val installed = WindowsSetupManager.state.value.items.firstOrNull { it.id == agent }?.installed == true
-        if (!installed) {
+        val st = WindowsProviderAuth.statusOf(agent)
+        if (st == ProviderStatus.NOT_INSTALLED) {
             appendMessage(
                 thread.id,
                 LocalChatMsg(
                     role = "assistant",
-                    text = "${agentName(agent)} CLI is not installed on this Windows PC yet.\n" +
-                        "Open Settings → Agents (or tap the agent chip → Install) to install it in one click, or run /shell to test commands right now.",
+                    text = "${agentName(agent)} is not installed yet. Click Install on the screen (or Settings → Agents) first.",
+                ),
+            )
+            return@withContext
+        }
+        if (st == ProviderStatus.SIGN_IN_REQUIRED) {
+            appendMessage(
+                thread.id,
+                LocalChatMsg(
+                    role = "assistant",
+                    text = "${agentName(agent)} requires sign-in before chatting. Click Sign in or add your API key first.",
                 ),
             )
             return@withContext
@@ -245,18 +256,24 @@ object WindowsChatEngine {
             else -> listOf(agent, prompt)
         }
         val wrapped = if (isWindows()) listOf("cmd.exe", "/c") + cliCmd else cliCmd
-        runCommandStreaming(thread.id, workDir, wrapped)
+        runCommandStreaming(thread.id, workDir, wrapped, WindowsProviderAuth.envFor(agent))
     }
 
-    private fun runCommandStreaming(threadId: String, workDir: File, cmd: List<String>) {
+    private fun runCommandStreaming(
+        threadId: String,
+        workDir: File,
+        cmd: List<String>,
+        extraEnv: Map<String, String> = emptyMap(),
+    ) {
         _state.value = _state.value.copy(streaming = true)
         appendMessage(threadId, LocalChatMsg(role = "assistant", text = "Thinking…"))
         val acc = StringBuilder()
         try {
-            val proc = ProcessBuilder(cmd)
+            val pb = ProcessBuilder(cmd)
                 .directory(workDir)
                 .redirectErrorStream(true)
-                .start()
+            extraEnv.forEach { (k, v) -> pb.environment()[k] = v }
+            val proc = pb.start()
             activeProc = proc
             proc.inputStream.bufferedReader().forEachLine { line ->
                 if (acc.isNotEmpty()) acc.append('\n')
