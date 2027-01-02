@@ -53,7 +53,7 @@ internal fun ChatViewModel.modeFor(agent: AgentKind) = when (agent) {
     AgentKind.OPENCODE -> openCodeBackend.permissionMode.value
     AgentKind.DSH -> dshBackend.approvalMode.value
     AgentKind.AGY -> globalSecuritySettings.value?.let { "${it.autoExecutionPolicy} · ${it.nonWorkspaceFileAccessPolicy} · ${it.artifactReviewMode}" }.orEmpty()
-    AgentKind.LOCAL -> ""
+    AgentKind.KILO, AgentKind.LOCAL -> ""
 }
 
 private fun ChatViewModel.modelsFor(agent: AgentKind) = when (agent) {
@@ -62,6 +62,7 @@ private fun ChatViewModel.modelsFor(agent: AgentKind) = when (agent) {
     AgentKind.OPENCODE -> openCodeBackend.availableModels.value
     AgentKind.DSH -> dshBackend.availableModels.value
     AgentKind.AGY -> agyBackend.enabledModels.value
+    AgentKind.KILO -> kiloBackend.availableModels.value
     AgentKind.LOCAL -> localBackend.availableModels.value
 }
 
@@ -176,7 +177,7 @@ internal fun PresetHost(vm: ChatViewModel, onOpen: () -> Unit) {
                                     val target = AgyAccessTarget.capture(vm.authPreferences)
                                     check(source.id == vm.currentConversation.value?.id) { L.capture.chatChanged }
                                     editing = ChatPreset(UUID.randomUUID().toString(), "", source.agent, selected,
-                                        target.ownerKey(""), target.label, source.workspaceUri.takeIf { it.isNotBlank() && source.agent != AgentKind.LOCAL }
+                                        target.ownerKey(""), target.label, source.workspaceUri.takeIf { it.isNotBlank() && source.agent != AgentKind.LOCAL && source.agent != AgentKind.KILO }
                                             ?.let { HostFileUri.toPath(it) }, "", permissionMode = vm.modeFor(source.agent))
                                 }
                             }, enabled = !busy && chat?.isCloud == false && presets.size < 64) { Text(L.capture.fromChat) }

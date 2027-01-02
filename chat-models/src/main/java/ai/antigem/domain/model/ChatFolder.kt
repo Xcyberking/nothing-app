@@ -24,8 +24,11 @@ class ChatFolderIndex(
 
     companion object {
         // The on-device backend keeps the UUID and changes only its draft prefix on the first turn.
-        fun stableId(agent: AgentKind, chat: String): String =
-            if (agent == AgentKind.LOCAL && chat.startsWith("local-new-")) "local-" + chat.removePrefix("local-new-") else chat
+        fun stableId(agent: AgentKind, chat: String): String = when {
+            agent == AgentKind.LOCAL && chat.startsWith("local-new-") -> "local-" + chat.removePrefix("local-new-")
+            agent == AgentKind.KILO && chat.startsWith("kilo-new-") -> "kilo-" + chat.removePrefix("kilo-new-")
+            else -> chat
+        }
         val Empty = ChatFolderIndex(emptyList(), emptyMap())
     }
 }

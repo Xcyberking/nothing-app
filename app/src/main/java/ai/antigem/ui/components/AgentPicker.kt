@@ -79,12 +79,11 @@ fun AgentPicker(
     statusLabels: Map<AgentKind, String> = emptyMap(),
     onNewJarvisChat: (() -> Unit)? = null,
     teamsSelected: Boolean = false,
-    onOpenTeams: (() -> Unit)? = null,
-    onOpenKiloFree: (() -> Unit)? = null
+    onOpenTeams: (() -> Unit)? = null
 ) {
     val visibleAgents = AgentKind.entries.filter { it in agents }
     if (ModernUi.compact) {
-        CompactAgentPicker(selected, visibleAgents, statusColors, statusLabels, teamsSelected, onSelect, onNewJarvisChat, onOpenTeams, onOpenKiloFree, modifier)
+        CompactAgentPicker(selected, visibleAgents, statusColors, statusLabels, teamsSelected, onSelect, onNewJarvisChat, onOpenTeams, modifier)
         return
     }
     if (visibleAgents.size < 2 && onNewJarvisChat == null && onOpenTeams == null) return

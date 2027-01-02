@@ -106,6 +106,8 @@ object KiloFreeClient {
 
     suspend fun streamChat(
         history: List<KiloMessage>,
+        systemPrompt: String? = null,
+        modelId: String = MODEL,
         onChunk: (String) -> Unit,
     ): Result<String> = withContext(Dispatchers.IO) {
         cancelled.set(false)
@@ -113,13 +115,16 @@ object KiloFreeClient {
         var conn: HttpURLConnection? = null
         try {
             val msgsJson = JSONArray()
-            history.takeLast(30).forEach { m ->
+            if (!systemPrompt.isNullOrBlank()) {
+                msgsJson.put(JSONObject().put("role", "system").put("content", systemPrompt))
+            }
+            history.takeLast(40).forEach { m ->
                 if (m.role == "user" || m.role == "assistant") {
                     msgsJson.put(JSONObject().put("role", m.role).put("content", m.content))
                 }
             }
             val body = JSONObject()
-                .put("model", MODEL)
+                .put("model", modelId.ifBlank { MODEL })
                 .put("messages", msgsJson)
                 .put("stream", true)
                 .toString()

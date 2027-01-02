@@ -75,7 +75,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
             AgentKind.OPENCODE -> vm.openCodeBackend.previewPage(id, cursor, detail)
             AgentKind.DSH -> vm.dshBackend.previewPage(id, cursor, detail)
             AgentKind.AGY -> return hubPage(id, cursor)
-            AgentKind.LOCAL -> error("Unsupported Teams agent")
+            AgentKind.KILO, AgentKind.LOCAL -> error("Unsupported Teams agent")
         }
         return WorkPage(messages, older?.takeUnless { it == cursor })
     }
@@ -106,7 +106,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
                 val steps = hub.getCascadeTrajectorySteps(id).getOrThrow()
                 consume(TrajectoryEngine().ingestStepsDirect(steps, id))
             }
-            AgentKind.LOCAL -> error("Unsupported Teams agent")
+            AgentKind.KILO, AgentKind.LOCAL -> error("Unsupported Teams agent")
             else -> vm.memoryPages(Conversation(id = id, agent = session.agent), false, consume)
         }
     }
@@ -178,7 +178,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
             vm.agyBackend.rememberChatModel(id, chosen)
             AgySession(vm, hub, id, enum).apply { appliedModel = chosen; appliedEffort = s.effort; appliedPersonaKey = s.personaKey }
         }
-        AgentKind.LOCAL -> error("On-device chats can't be team members")
+        AgentKind.KILO, AgentKind.LOCAL -> error("Plain chat agents can't be team members")
     }
 
     /** Listens to an existing member chat again (after an app restart) with the current [s]. */
@@ -219,7 +219,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
                 appliedModel = chosen; appliedEffort = s.effort; appliedPersonaKey = s.personaKey
             }
         }
-        AgentKind.LOCAL -> error("On-device chats can't be team members")
+        AgentKind.KILO, AgentKind.LOCAL -> error("Plain chat agents can't be team members")
     }
 
     /**
@@ -292,7 +292,7 @@ class EngineRunner(private val app: Application, private val scope: CoroutineSco
         AgentKind.DSH -> vm.dshBackend.resolvedDefaultModel().ifBlank { localFallback }
         AgentKind.AGY -> vm.agyBackend.selectedModelId.value.ifBlank { localFallback }
         AgentKind.CLAUDE -> "default"
-        AgentKind.LOCAL -> localFallback
+        AgentKind.KILO, AgentKind.LOCAL -> localFallback
     }
 
     /** Agents that only get the persona as a hidden block in the message (no system prompt of their own). */

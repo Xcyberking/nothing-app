@@ -4,8 +4,6 @@ import ai.antigem.domain.model.AgentKind
 import ai.antigem.i18n.L
 import ai.antigem.ui.jarvis.Cyan
 import ai.antigem.ui.jarvis.JarvisBotIcon
-import ai.antigem.ui.kilo.KiloAccent
-import ai.antigem.ui.kilo.KiloFreeIcon
 import ai.antigem.ui.teams.TeamsAccent
 import ai.antigem.ui.teams.TeamsEmblemIcon
 import androidx.compose.foundation.background
@@ -60,7 +58,6 @@ internal fun CompactAgentPicker(
     onSelect: (AgentKind) -> Unit,
     onNewJarvisChat: (() -> Unit)?,
     onOpenTeams: (() -> Unit)?,
-    onOpenKiloFree: (() -> Unit)? = null,
     modifier: Modifier
 ) {
     val choices = buildList {
@@ -70,14 +67,6 @@ internal fun CompactAgentPicker(
                 { AgentLogo(agent, Modifier.size(it.dp)) },
                 statusLabels[agent], statusColors[agent]
             ) { onSelect(agent) })
-        }
-        if (onOpenKiloFree != null) {
-            add(AgentChoice(
-                "kilo_free", "Kilo Free", false,
-                { KiloFreeIcon(it.dp, KiloAccent) },
-                "Free · Ready", KiloAccent,
-                pick = onOpenKiloFree
-            ))
         }
         if (onNewJarvisChat != null) {
             add(AgentChoice("jarvis", L.common.jarvis, false, { JarvisBotIcon(it.dp, Cyan) }, pick = onNewJarvisChat))

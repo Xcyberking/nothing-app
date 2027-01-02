@@ -852,8 +852,8 @@ object JarvisMcp {
         "codex" -> AgentKind.CODEX
         "dsh", "deepseek", "deepseek harness" -> AgentKind.DSH
         // (never the on-device chat: it can't run tasks)
-        else -> vm.newChatAgent.value.takeIf { it in vm.enabledAgents.value && it != AgentKind.LOCAL }
-            ?: vm.enabledAgents.value.firstOrNull { it != AgentKind.LOCAL } ?: AgentKind.CLAUDE
+        else -> vm.newChatAgent.value.takeIf { it in vm.enabledAgents.value && it != AgentKind.LOCAL && it != AgentKind.KILO }
+            ?: vm.enabledAgents.value.firstOrNull { it != AgentKind.LOCAL && it != AgentKind.KILO } ?: AgentKind.CLAUDE
     }
 
     /** The task [id] if [caller] directs it; otherwise the error to return (each Jarvis chat directs only its own tasks). */
@@ -876,7 +876,7 @@ object JarvisMcp {
         return if (owner != caller) "That chat is a task of ${JarvisManagers.nameOf(owner)}: only that Jarvis chat directs it." else null
     }
 
-    private fun agentName(agent: AgentKind) = when (agent) { AgentKind.CLAUDE -> "Claude Code"; AgentKind.OPENCODE -> "OpenCode"; AgentKind.CODEX -> "Codex"; AgentKind.AGY -> "Antigravity"; AgentKind.LOCAL -> "On-device"; AgentKind.DSH -> "DeepSeek Harness" }
+    private fun agentName(agent: AgentKind) = when (agent) { AgentKind.CLAUDE -> "Claude Code"; AgentKind.OPENCODE -> "OpenCode"; AgentKind.CODEX -> "Codex"; AgentKind.AGY -> "Antigravity"; AgentKind.KILO -> "Kilo Free"; AgentKind.LOCAL -> "On-device"; AgentKind.DSH -> "DeepSeek Harness" }
 
     /** Hidden in front of every task's goal: how a sub-agent of Jarvis works and reports, and its team's role. */
     private fun subAgentBrief(team: JarvisManagers.Team?): String = buildString {
@@ -1411,6 +1411,7 @@ object JarvisMcp {
         AgentKind.CLAUDE -> vm.claudeBackend.availableModels.value
         AgentKind.OPENCODE -> vm.openCodeBackend.availableModels.value
         AgentKind.CODEX -> vm.codexBackend.availableModels.value
+        AgentKind.KILO -> vm.kiloBackend.availableModels.value
         AgentKind.LOCAL -> vm.localBackend.availableModels.value
         AgentKind.DSH -> vm.dshBackend.availableModels.value
         AgentKind.AGY -> vm.agyBackend.enabledModels.value

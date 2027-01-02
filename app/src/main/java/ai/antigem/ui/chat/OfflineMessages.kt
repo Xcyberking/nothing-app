@@ -28,6 +28,7 @@ internal fun ChatViewModel.currentModelFor(agent: AgentKind): String = when (age
     AgentKind.OPENCODE -> openCodeBackend.selectedModelId.value
     AgentKind.DSH -> dshBackend.selectedModelId.value
     AgentKind.AGY -> agyBackend.selectedModelId.value
+    AgentKind.KILO -> kiloBackend.selectedModelId.value
     AgentKind.LOCAL -> localBackend.selectedModelId.value
 }
 

@@ -91,7 +91,18 @@ object WindowsChatEngine {
     }
 
     fun selectAgent(agentId: String) {
-        _state.value = _state.value.copy(selectedAgentId = agentId)
+        val cur = _state.value
+        val active = cur.activeThread
+        // Seamless provider switching: keep the active thread and history when switching to/from Kilo Free!
+        if (active != null && agentId == "kilo" && active.agentId != "kilo") {
+            val updated = cur.threads.map { t ->
+                if (t.id == active.id) t.copy(agentId = agentId, updatedAtMs = System.currentTimeMillis()) else t
+            }
+            saveThreads(updated)
+            _state.value = cur.copy(selectedAgentId = agentId, threads = updated)
+        } else {
+            _state.value = cur.copy(selectedAgentId = agentId)
+        }
     }
 
     fun selectProject(dir: String) {
@@ -301,16 +312,90 @@ object WindowsChatEngine {
         }
     }
 
+    private fun loadSharedMemoryContext(workDir: File): String = buildString {
+        val home = System.getProperty("user.home").orEmpty()
+        val localAppData = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
+            ?: File(home, "AppData/Local").absolutePath
+        // 1. Read shared AntiGem/Nothing global memory markdown files
+        val memDir = File(home, ".antigem/memory/global")
+        if (memDir.isDirectory) {
+            memDir.listFiles { f -> f.isFile && f.name.endsWith(".md") }
+                ?.sortedByDescending { it.lastModified() }
+                ?.take(12)
+                ?.forEach { f ->
+                    val content = runCatching { f.readText().trim().take(1200) }.getOrDefault("")
+                    if (content.isNotBlank()) {
+                        append("### Memory: ").append(f.name).append('\n').append(content).append("\n\n")
+                    }
+                }
+        }
+        // 2. Read Nothing desktop memory.md if present
+        val desktopMem = File(localAppData, "Nothing/memory.md")
+        if (desktopMem.isFile) {
+            val content = runCatching { desktopMem.readText().trim().take(2000) }.getOrDefault("")
+            if (content.isNotBlank()) {
+                append("### Desktop Memory\n").append(content).append("\n\n")
+            }
+        }
+        // 3. Read workspace AGENTS.md / CLAUDE.md if present
+        listOf("AGENTS.md", "CLAUDE.md").forEach { name ->
+            val f = File(workDir, name)
+            if (f.isFile) {
+                val content = runCatching { f.readText().trim().take(1600) }.getOrDefault("")
+                if (content.isNotBlank()) {
+                    append("### Project ").append(name).append('\n').append(content).append("\n\n")
+                }
+            }
+        }
+    }.trim().take(5000)
+
+    private fun saveMemoryBlocksFromReply(reply: String) {
+        val regex = Regex("```antigem-memory\\s*\\n([\\s\\S]*?)```", RegexOption.IGNORE_CASE)
+        val home = System.getProperty("user.home").orEmpty()
+        val globalDir = File(home, ".antigem/memory/global")
+        regex.findAll(reply).forEach { m ->
+            runCatching {
+                val block = m.groupValues[1]
+                val parts = block.split(Regex("\\n---\\s*\\n"), limit = 2)
+                if (parts.size != 2) return@runCatching
+                val header = parts[0]
+                val body = parts[1].trim()
+                val fileName = Regex("^file:\\s*(\\S+)", RegexOption.MULTILINE).find(header)?.groupValues?.get(1) ?: return@runCatching
+                val clean = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+                if (clean.isBlank()) return@runCatching
+                globalDir.mkdirs()
+                File(globalDir, if (clean.endsWith(".md")) clean else "$clean.md").writeText(header.trim() + "\n---\n" + body + "\n")
+            }
+        }
+    }
+
     private fun streamKiloFree(threadId: String) {
         _state.value = _state.value.copy(streaming = true)
         appendMessage(threadId, LocalChatMsg(role = "assistant", text = "Thinking…"))
         val acc = StringBuilder()
         var conn: java.net.HttpURLConnection? = null
         try {
-            val msgs = _state.value.threads.firstOrNull { it.id == threadId }?.messages.orEmpty()
+            val thread = _state.value.threads.firstOrNull { it.id == threadId }
+            val workDir = File(thread?.projectDir?.ifBlank { _state.value.selectedProjectDir } ?: _state.value.selectedProjectDir)
+            val memory = loadSharedMemoryContext(workDir)
+            val systemPrompt = buildString {
+                append("You are Kilo Free (model: upstage/solar-mini-4-5-free), a built-in AI assistant inside the Nothing desktop app.\n")
+                append("You share the same conversation history and memory as all other agents on this PC.\n")
+                append("Be concise, helpful, and reply in the user's language.\n")
+                if (workDir.absolutePath.isNotBlank()) append("Active workspace: ").append(workDir.absolutePath).append('\n')
+                if (memory.isNotBlank()) {
+                    append("\n[Shared Agent Memory]\n").append(memory).append('\n')
+                    append("\nWhen the user asks you to remember something permanently, output an ```antigem-memory block with `file: name.md`, `mode: passive`, `scope: global`, `description: ...`, `---`, and the fact.\n")
+                }
+            }
+            val msgs = thread?.messages.orEmpty()
                 .filter { it.role == "user" || (it.role == "assistant" && it.text != "Thinking…") }
-                .takeLast(30)
+                .takeLast(40)
             val jsonMsgs = kotlinx.serialization.json.buildJsonArray {
+                add(kotlinx.serialization.json.buildJsonObject {
+                    put("role", kotlinx.serialization.json.JsonPrimitive("system"))
+                    put("content", kotlinx.serialization.json.JsonPrimitive(systemPrompt))
+                })
                 msgs.forEach { m ->
                     add(kotlinx.serialization.json.buildJsonObject {
                         put("role", kotlinx.serialization.json.JsonPrimitive(m.role))
@@ -358,6 +443,7 @@ object WindowsChatEngine {
                     }
                 }
             }
+            if (acc.isNotEmpty()) saveMemoryBlocksFromReply(acc.toString())
         } catch (e: Exception) {
             updateLastAssistant(threadId, "Kilo Free error: ${e.message}")
         } finally {

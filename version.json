@@ -1,12 +1,12 @@
 {
-  "version_code": 196,
-  "version_name": "5.2.0",
+  "version_code": 197,
+  "version_name": "5.3.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Added Kilo Free AI provider (upstage/solar-mini-4-5-free via https://api.kilo.ai/api/gateway/chat/completions) directly inside the New Chat agent picker on both Android and Windows!",
-    "No sign-in or API key required for Kilo Free — tap Kilo Free in the agent switcher to chat instantly with real SSE streaming and saved multi-chat history",
-    "Added clean full-screen Kilo Free chat UI on Android matching all 9 flagship themes with Copy, Stop, New Chat & History",
-    "Includes latest auto-synced v5.1.1 upstream updates (tinydroid support, chat folders, PDF reader, voice notes & chat presets)"
+    "Kilo Free AI (upstage/solar-mini-4-5-free) is now a native first-class agent (AgentKind.KILO) inside the main chat screen — removed the separate popup dialog/session completely!",
+    "Kilo Free chats now live directly in the main sidebar history (Today, Yesterday, Previous 7 days, Search, Folders, Rename, Fork, Archive, Export & Delete), with automatic migration of old v5.2.0 Kilo Free chats",
+    "Full shared Agent Memory (2-way): Kilo Free reads your global & project memories via AgentMemory and saves new ```antigem-memory blocks via MemorySync — shared with Antigravity, Claude Code, OpenCode, Codex & DeepSeek Harness on both Android and Windows",
+    "Seamless agent switching: switch to/from Kilo Free directly inside the main New Chat agent picker (with green Free · Ready badge & bolt icon); Windows also preserves full active thread context when switching to Kilo Free"
   ]
 }

@@ -31,7 +31,7 @@ object MemberHealth {
     fun check(vm: ChatViewModel, m: Member, work: Boolean = false, dm: Boolean = false): Status {
         val agent = m.agentKind
         val name = agentName(agent)
-        if (agent == AgentKind.LOCAL) return Status(false, "On-device chats can't be team members", Fix.NONE)
+        if (agent == AgentKind.LOCAL || agent == AgentKind.KILO) return Status(false, "Plain chat agents can't be team members", Fix.NONE)
         if (agent !in vm.enabledAgents.value) return Status(false, "$name is turned off", Fix.TURN_ON_AGENT)
         if (!dm) ai.antigem.data.teams.TeamCore.blockedReason(m.id)?.let { why -> return Status(false, why, Fix.PICK_MODEL) }
         when (agent) {
@@ -45,7 +45,7 @@ object MemberHealth {
             AgentKind.OPENCODE -> vm.openCodeBackend.state.value.let { if (it.isBlocking) return Status(false, "OpenCode: ${it.label}", fixOf(it.label)) }
             AgentKind.DSH -> vm.dshBackend.state.value.let { if (it.isBlocking) return Status(false, "DeepSeek Harness: ${it.label}", fixOf(it.label)) }
             AgentKind.AGY -> if (!vm.systemConnectionState.value.isHubOnline) return Status(false, "Antigravity is not reachable", Fix.OPEN_TROUBLESHOOT)
-            AgentKind.LOCAL -> {}
+            AgentKind.KILO, AgentKind.LOCAL -> {}
         }
         // The normal DM picker can also select provider models outside the curated member list.
         val st = if (dm) Status(true, model = m.talk.model, effort = m.talk.effort) else pickModel(vm, m, agent, work)
@@ -75,7 +75,7 @@ object MemberHealth {
         AgentKind.CODEX -> vm.codexBackend.availableModels.value
         AgentKind.DSH -> vm.dshBackend.availableModels.value
         AgentKind.AGY -> vm.agyBackend.enabledModels.value
-        AgentKind.LOCAL -> emptyList()
+        AgentKind.KILO, AgentKind.LOCAL -> emptyList()
     }
 
     /** The thinking levels the agent offers for [model] (empty: none to choose, e.g. Antigravity and OpenCode). */
@@ -108,6 +108,7 @@ object MemberHealth {
         AgentKind.OPENCODE -> "OpenCode"
         AgentKind.AGY -> "Antigravity"
         AgentKind.DSH -> "DeepSeek Harness"
+        AgentKind.KILO -> "Kilo Free"
         AgentKind.LOCAL -> "On-device"
     }
 

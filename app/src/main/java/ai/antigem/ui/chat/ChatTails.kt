@@ -111,7 +111,7 @@ internal object ChatTails {
         chatId: String?, agent: AgentKind?, msgs: List<ChatMessage>, loading: Boolean,
         cloud: Boolean = false, keepForRetry: Boolean = false
     ): List<ChatMessage> {
-        val id = chatId?.takeIf { agent != null && agent != AgentKind.LOCAL }
+        val id = chatId?.takeIf { agent != null && agent != AgentKind.LOCAL && agent != AgentKind.KILO }
         onChat(id, agent)
         loadingNow = loading
         if (id == null) {

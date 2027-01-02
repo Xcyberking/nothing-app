@@ -54,7 +54,7 @@ object TeamsNav {
         closeMainChat()
         val cur = vm.currentConversation.value
         val agent = cur?.agent ?: vm.newChatAgent.value
-        if (agent == AgentKind.LOCAL) {
+        if (agent == AgentKind.LOCAL || agent == AgentKind.KILO) {
             showUnsupportedAgent()
             return false
         }

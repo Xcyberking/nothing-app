@@ -33,11 +33,15 @@ val LocalAccent = Color(0xFF0EA5E9)
 /** DeepSeek Harness's color across the app (DeepSeek's blue). */
 val DshAccent = Color(0xFF4D6BFE)
 
+/** Kilo Free AI's color across the app. */
+val KiloAccent = Color(0xFF10B981)
+
 fun AgentKind.label(): String = when (this) {
     AgentKind.AGY -> L.common.antigravity
     AgentKind.CLAUDE -> L.common.claudeCode
     AgentKind.OPENCODE -> "OpenCode"
     AgentKind.CODEX -> L.common.codex
+    AgentKind.KILO -> "Kilo Free"
     AgentKind.LOCAL -> L.common.onDevice
     AgentKind.DSH -> L.common.deepseekHarness
 }
@@ -47,6 +51,7 @@ fun AgentKind.accent(): Color = when (this) {
     AgentKind.CLAUDE -> ClaudeAccent
     AgentKind.OPENCODE -> OpenCodeAccent
     AgentKind.CODEX -> CodexAccent
+    AgentKind.KILO -> KiloAccent
     AgentKind.LOCAL -> LocalAccent
     AgentKind.DSH -> DshAccent
 }
@@ -82,7 +87,24 @@ internal fun AgentLogo(
         val tint = if (monochrome) {
             (if (dark) Color.White else Color.Black).copy(alpha = .8f)
         } else agent.accent()
-        Icon(Icons.Outlined.Memory, contentDescription, tint = tint, modifier = modifier)
+        if (agent == AgentKind.KILO) {
+            androidx.compose.foundation.Canvas(modifier = modifier) {
+                val w = size.width
+                val h = size.height
+                val bolt = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.56f, h * 0.08f)
+                    lineTo(w * 0.22f, h * 0.54f)
+                    lineTo(w * 0.50f, h * 0.54f)
+                    lineTo(w * 0.44f, h * 0.92f)
+                    lineTo(w * 0.78f, h * 0.46f)
+                    lineTo(w * 0.50f, h * 0.46f)
+                    close()
+                }
+                drawPath(bolt, color = tint)
+            }
+        } else {
+            Icon(Icons.Outlined.Memory, contentDescription, tint = tint, modifier = modifier)
+        }
     } else {
         Image(
             painter, contentDescription, modifier = modifier,

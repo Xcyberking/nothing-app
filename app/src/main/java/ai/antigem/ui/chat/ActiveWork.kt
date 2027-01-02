@@ -41,6 +41,7 @@ internal data class ActiveWork(
                 AgentKind.OPENCODE -> t.opencodeIsWorkingInNames(names)
                 AgentKind.CODEX -> t.codexIsWorkingInNames(names)
                 AgentKind.DSH -> t.deepseekHarnessIsWorkingInNames(names)
+                AgentKind.KILO -> "Kilo Free is answering in $names"
                 AgentKind.LOCAL -> L.settings.power.local
             })
         }

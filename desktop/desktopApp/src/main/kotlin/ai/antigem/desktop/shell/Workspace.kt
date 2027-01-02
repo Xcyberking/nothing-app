@@ -300,5 +300,5 @@ private fun AgentKind.linked() = when (this) {
     AgentKind.CODEX -> LinkedAgent.CODEX
     AgentKind.OPENCODE -> LinkedAgent.OPENCODE
     AgentKind.DSH -> LinkedAgent.DEEPSEEK
-    AgentKind.LOCAL -> throw Blocked(Issue.DENIED)
+    AgentKind.KILO, AgentKind.LOCAL -> throw Blocked(Issue.DENIED)
 }

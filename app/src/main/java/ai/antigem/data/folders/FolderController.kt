@@ -38,7 +38,7 @@ internal class FolderController(private val vm: ChatViewModel, private val scope
                 AgentKind.CODEX -> vm.codexBackend.account.value?.email.orEmpty()
                 else -> ""
             }
-            if (agent == AgentKind.LOCAL) "local-device".encodeUtf8().sha256().hex()
+            if (agent == AgentKind.LOCAL || agent == AgentKind.KILO) "local-device".encodeUtf8().sha256().hex()
             else target.ownerKey(account.trim().lowercase())
         }
         return FolderOwners(keys)
