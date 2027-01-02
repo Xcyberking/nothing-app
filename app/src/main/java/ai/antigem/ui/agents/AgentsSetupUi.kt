@@ -162,7 +162,7 @@ fun AgentSelector(
                 AgentKind.OPENCODE -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.drawer.chatHistoryDrawer.opencode, keywords = "enable disable")
                 AgentKind.CODEX -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.codex, keywords = "enable disable")
                 AgentKind.DSH -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.deepseekHarness, keywords = "enable disable")
-                AgentKind.KILO -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, "Kilo Free", keywords = "enable disable free")
+                AgentKind.KILO -> Modifier
                 AgentKind.LOCAL -> Modifier.searchableSetting(SettingsSection.AGENT_SELECTION, L.common.onDevice, keywords = "enable disable")
             }
             val isOn = option.agent in selected
