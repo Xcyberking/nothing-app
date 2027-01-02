@@ -339,7 +339,7 @@ class KiloChatBackend(
                     val guideText = AntiGemGuide.question(lastUser)?.let { q ->
                         AntiGemGuide.local(application, q, 2200)
                     }
-                    val systemPrompt = buildSystemPrompt(memText, projectPath, guideText)
+                    val systemPrompt = buildSystemPrompt(memText, projectPath.orEmpty(), guideText)
 
                     val apiHistory = c.messages
                         .filter { !it.error && (it.role == "user" || it.role == "assistant") }
