@@ -312,24 +312,107 @@ object WindowsChatEngine {
         }
     }
 
+    private fun fetchRailwayStatusDesktop(): String = runCatching {
+        val home = System.getProperty("user.home").orEmpty()
+        val cfgFile = File(home, ".railway/config.json")
+        if (!cfgFile.isFile) return@runCatching "Railway is not connected on this PC (~/.railway/config.json not found)."
+        val parser = Json { ignoreUnknownKeys = true }
+        val cfg = parser.parseToJsonElement(cfgFile.readText()) as? kotlinx.serialization.json.JsonObject
+            ?: return@runCatching ""
+        val user = cfg["user"] as? kotlinx.serialization.json.JsonObject
+        val tok = (user?.get("accessToken") as? kotlinx.serialization.json.JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            ?: (user?.get("token") as? kotlinx.serialization.json.JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
+            ?: return@runCatching "Railway config found, but not signed in."
+        fun gql(query: String): kotlinx.serialization.json.JsonObject {
+            val c = (java.net.URL("https://backboard.railway.com/graphql/v2").openConnection() as java.net.HttpURLConnection).apply {
+                requestMethod = "POST"
+                doOutput = true
+                connectTimeout = 8_000
+                readTimeout = 12_000
+                setRequestProperty("Authorization", "Bearer $tok")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("User-Agent", "Nothing-Desktop/5.4")
+            }
+            val payload = kotlinx.serialization.json.buildJsonObject { put("query", kotlinx.serialization.json.JsonPrimitive(query)) }.toString()
+            c.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+            val txt = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            c.disconnect()
+            return parser.parseToJsonElement(txt) as kotlinx.serialization.json.JsonObject
+        }
+        val meResp = gql("{ me { email workspaces { id name } } }")
+        val me = (meResp["data"] as? kotlinx.serialization.json.JsonObject)?.get("me") as? kotlinx.serialization.json.JsonObject
+            ?: return@runCatching "Railway API returned empty response."
+        val email = (me["email"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+        val wsArr = me["workspaces"] as? kotlinx.serialization.json.JsonArray ?: kotlinx.serialization.json.JsonArray(emptyList())
+        buildString {
+            append("Connected Railway account: ").append(email).append('\n')
+            var total = 0
+            wsArr.forEach { el ->
+                val w = el as? kotlinx.serialization.json.JsonObject ?: return@forEach
+                val wid = (w["id"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                val wname = (w["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                val pResp = runCatching {
+                    gql("""{ projects(workspaceId: "$wid") { edges { node { name services { edges { node { name serviceInstances { edges { node { latestDeployment { status createdAt } } } } } } } } } } }""")
+                }.getOrNull() ?: return@forEach
+                val edges = ((pResp["data"] as? kotlinx.serialization.json.JsonObject)?.get("projects") as? kotlinx.serialization.json.JsonObject)
+                    ?.get("edges") as? kotlinx.serialization.json.JsonArray ?: return@forEach
+                append("Workspace '").append(wname).append("': ").append(edges.size).append(" project(s)\n")
+                edges.forEach { pe ->
+                    val node = (pe as? kotlinx.serialization.json.JsonObject)?.get("node") as? kotlinx.serialization.json.JsonObject ?: return@forEach
+                    total++
+                    append("  ").append(total).append(". ").append((node["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()).append('\n')
+                    val sEdges = (node["services"] as? kotlinx.serialization.json.JsonObject)?.get("edges") as? kotlinx.serialization.json.JsonArray
+                    sEdges?.forEach { se ->
+                        val snode = (se as? kotlinx.serialization.json.JsonObject)?.get("node") as? kotlinx.serialization.json.JsonObject ?: return@forEach
+                        val sname = (snode["name"] as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                        val inst = ((snode["serviceInstances"] as? kotlinx.serialization.json.JsonObject)?.get("edges") as? kotlinx.serialization.json.JsonArray)
+                            ?.firstOrNull() as? kotlinx.serialization.json.JsonObject
+                        val dep = (inst?.get("node") as? kotlinx.serialization.json.JsonObject)?.get("latestDeployment") as? kotlinx.serialization.json.JsonObject
+                        val status = (dep?.get("status") as? kotlinx.serialization.json.JsonPrimitive)?.content.orEmpty()
+                        append("     - Service: ").append(sname).append(" | Status: ").append(status.ifBlank { "NONE" }).append('\n')
+                    }
+                }
+            }
+            append("Total Railway projects: ").append(total)
+        }.trim()
+    }.getOrDefault("")
+
     private fun loadSharedMemoryContext(workDir: File): String = buildString {
         val home = System.getProperty("user.home").orEmpty()
         val localAppData = System.getenv("LOCALAPPDATA")?.takeIf { it.isNotBlank() }
             ?: File(home, "AppData/Local").absolutePath
-        // 1. Read shared AntiGem/Nothing global memory markdown files
-        val memDir = File(home, ".antigem/memory/global")
-        if (memDir.isDirectory) {
-            memDir.listFiles { f -> f.isFile && f.name.endsWith(".md") }
-                ?.sortedByDescending { it.lastModified() }
-                ?.take(12)
-                ?.forEach { f ->
+        // 1. Read ALL shared AntiGem/Nothing memory markdown files (global + project folders)
+        val memRoot = File(home, ".antigem/memory")
+        if (memRoot.isDirectory) {
+            memRoot.walkTopDown()
+                .filter { it.isFile && it.name.endsWith(".md") && it.name != "INDEX.md" }
+                .sortedByDescending { it.lastModified() }
+                .take(20)
+                .forEach { f ->
                     val content = runCatching { f.readText().trim().take(1200) }.getOrDefault("")
                     if (content.isNotBlank()) {
-                        append("### Memory: ").append(f.name).append('\n').append(content).append("\n\n")
+                        append("### Memory: ").append(f.relativeTo(memRoot).path).append('\n').append(content).append("\n\n")
                     }
                 }
         }
-        // 2. Read Nothing desktop memory.md if present
+        // 2. Include summary of ALL recent chat threads so Kilo Free knows past work on this PC
+        val recent = _state.value.threads.sortedByDescending { it.updatedAtMs }.take(25)
+        if (recent.isNotEmpty()) {
+            append("### Recent Chats on This PC\n")
+            recent.forEach { t ->
+                val lastMsg = t.messages.lastOrNull()?.text?.replace('\n', ' ')?.take(90).orEmpty()
+                append("- [").append(t.agentId).append("] \"").append(t.title).append("\"")
+                if (lastMsg.isNotBlank()) append(" — ").append(lastMsg)
+                append('\n')
+            }
+            append('\n')
+        }
+        // 3. Include live Railway status if ~/.railway/config.json is present
+        val rw = fetchRailwayStatusDesktop()
+        if (rw.isNotBlank()) {
+            append("### Live Railway Status\n").append(rw).append("\n\n")
+        }
+        // 4. Read Nothing desktop memory.md if present
         val desktopMem = File(localAppData, "Nothing/memory.md")
         if (desktopMem.isFile) {
             val content = runCatching { desktopMem.readText().trim().take(2000) }.getOrDefault("")
@@ -337,7 +420,7 @@ object WindowsChatEngine {
                 append("### Desktop Memory\n").append(content).append("\n\n")
             }
         }
-        // 3. Read workspace AGENTS.md / CLAUDE.md if present
+        // 5. Read workspace AGENTS.md / CLAUDE.md if present
         listOf("AGENTS.md", "CLAUDE.md").forEach { name ->
             val f = File(workDir, name)
             if (f.isFile) {
@@ -347,7 +430,7 @@ object WindowsChatEngine {
                 }
             }
         }
-    }.trim().take(5000)
+    }.trim().take(8000)
 
     private fun saveMemoryBlocksFromReply(reply: String) {
         val regex = Regex("```antigem-memory\\s*\\n([\\s\\S]*?)```", RegexOption.IGNORE_CASE)

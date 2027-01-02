@@ -134,6 +134,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         // agent reads it whole
         ai.antigem.domain.model.ToolDetailRequests.handler = { tc -> backendOf(store.currentConversation.value?.agent).requestToolDetail(tc) }
         // the open chat's agent, for the crash report (only when it changes)
+        kiloBackend.conversationsProvider = { allConversations.value }
+        kiloBackend.loadMessagesProvider = { conv -> loadHistoryMessages(conv) }
         viewModelScope.launch {
             store.currentConversation.map { it?.agent?.name ?: "none" }.distinctUntilChanged()
                 .collect { ai.antigem.crash.CrashBreadcrumbs.chatAgent = it }

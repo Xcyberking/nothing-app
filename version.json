@@ -1,12 +1,12 @@
 {
-  "version_code": 197,
-  "version_name": "5.3.0",
+  "version_code": 198,
+  "version_name": "5.4.0",
   "min_supported_version_code": 1,
   "is_critical": false,
   "changelog": [
-    "Kilo Free AI (upstage/solar-mini-4-5-free) is now a native first-class agent (AgentKind.KILO) inside the main chat screen — removed the separate popup dialog/session completely!",
-    "Kilo Free chats now live directly in the main sidebar history (Today, Yesterday, Previous 7 days, Search, Folders, Rename, Fork, Archive, Export & Delete), with automatic migration of old v5.2.0 Kilo Free chats",
-    "Full shared Agent Memory (2-way): Kilo Free reads your global & project memories via AgentMemory and saves new ```antigem-memory blocks via MemorySync — shared with Antigravity, Claude Code, OpenCode, Codex & DeepSeek Harness on both Android and Windows",
-    "Seamless agent switching: switch to/from Kilo Free directly inside the main New Chat agent picker (with green Free · Ready badge & bolt icon); Windows also preserves full active thread context when switching to Kilo Free"
+    "Kilo Free AI now has REAL live memory & tool calling! Reads the FULL text of all saved Agent Memories (not just filenames), sees ALL recent chats across Antigravity, Claude Code, OpenCode, Codex, DSH, Kilo & Local, and lists ~/projects",
+    "Live Railway status tool: ask 'railway me kitna project run hai?' and Kilo Free checks your connected Railway account, workspaces, projects, services, latest deployments & domains live (credentials stay strictly on-device, never sent to the LLM)",
+    "Live OpenAI tool-calling loop on upstage/solar-mini-4-5-free: search_memory_and_chats, list_past_chats, read_past_chat, list_files, read_file (secret files blocked), list_mcp_servers, call_http_mcp_tool (cyberhost, instabox, jarvis_mcp), railway_status & save_memory",
+    "Windows Desktop Kilo Free upgraded with full .antigem/memory/**/*.md contents (global + project), recent PC chat thread summary, and live Railway status"
   ]
 }

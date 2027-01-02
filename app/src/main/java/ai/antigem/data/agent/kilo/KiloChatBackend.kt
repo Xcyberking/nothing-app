@@ -74,6 +74,15 @@ class KiloChatBackend(
     private val _isRefreshingModels = MutableStateFlow(false)
     val isRefreshingModels: StateFlow<Boolean> = _isRefreshingModels.asStateFlow()
 
+    @Volatile var conversationsProvider: () -> List<Conversation> = { _conversations.value }
+    @Volatile var loadMessagesProvider: suspend (Conversation) -> List<ChatMessage> = { emptyList() }
+    private val toolEngine by lazy {
+        KiloToolEngine(
+            conversationsProvider = { conversationsProvider() },
+            loadMessagesProvider = { conv -> loadMessagesProvider(conv) }
+        )
+    }
+
     @Volatile private var chat: KiloChat? = null
     @Volatile private var openId: String? = null
     private var turnJob: Job? = null
@@ -324,7 +333,14 @@ class KiloChatBackend(
                     reloadList()
 
                     val lastUser = c.messages.lastOrNull { it.role == "user" }?.content.orEmpty()
-                    // Fetch shared AgentMemory from the bridge (same memory files as Antigravity, Claude, Codex, OpenCode, DSH!)
+                    val projectPath = ProjectCheckpoints.pathOf(c.workspaceUri).orEmpty()
+
+                    // Live full snapshot: FULL saved memory contents, ALL recent chats across EVERY agent,
+                    // ~/projects folder, connected MCP servers, and live Railway status when relevant!
+                    live = live?.copy(content = "Loading memories & live app context…", isStreaming = true)
+                    if (openId == c.id) emit()
+
+                    val liveSnapshot = runCatching { toolEngine.buildLiveSnapshot(projectPath, lastUser) }.getOrDefault("")
                     var memText = c.memoryContext
                     if (AgentMemory.isOnFor(AgentKind.KILO)) {
                         val refreshed = AgentMemory.contextFor(AgentKind.KILO, c.workspaceUri, lastUser)
@@ -335,25 +351,33 @@ class KiloChatBackend(
                         }
                     }
 
-                    val projectPath = ProjectCheckpoints.pathOf(c.workspaceUri)
                     val guideText = AntiGemGuide.question(lastUser)?.let { q ->
                         AntiGemGuide.local(application, q, 2200)
                     }
-                    val systemPrompt = buildSystemPrompt(memText, projectPath.orEmpty(), guideText)
+                    val systemPrompt = buildSystemPrompt(liveSnapshot, memText, projectPath, guideText)
 
                     val apiHistory = c.messages
                         .filter { !it.error && (it.role == "user" || it.role == "assistant") }
                         .map { KiloMessage(id = it.id, role = it.role, content = it.content, timeMs = it.createdAt) }
 
                     val started = now()
-                    val result = KiloFreeClient.streamChat(
+                    val result = KiloFreeClient.chatWithTools(
                         history = apiHistory,
                         systemPrompt = systemPrompt,
-                        modelId = c.modelId.ifBlank { KiloFreeClient.MODEL }
-                    ) { partial ->
-                        live = live?.copy(content = partial, isStreaming = true)
-                        if (openId == c.id) emit()
-                    }
+                        modelId = c.modelId.ifBlank { KiloFreeClient.MODEL },
+                        tools = toolEngine.toolDefinitions(),
+                        onStatus = { statusText ->
+                            live = live?.copy(content = statusText, isStreaming = true)
+                            if (openId == c.id) emit()
+                        },
+                        onChunk = { partial ->
+                            live = live?.copy(content = partial, isStreaming = true)
+                            if (openId == c.id) emit()
+                        },
+                        onExecuteTool = { toolName, argsJson ->
+                            toolEngine.executeTool(toolName, argsJson, projectPath)
+                        }
+                    )
 
                     result.onSuccess { finalText ->
                         val cleaned = finalText.trim()
@@ -406,17 +430,26 @@ class KiloChatBackend(
         }
     }
 
-    private fun buildSystemPrompt(memoryContext: String, projectPath: String, guideText: String?): String = buildString {
+    private fun buildSystemPrompt(liveSnapshot: String, memoryContext: String, projectPath: String, guideText: String?): String = buildString {
         append("You are Kilo Free (model: ").append(KiloFreeClient.MODEL).append("), a built-in AI assistant inside the Nothing app.\n")
         append("You run inside the same main chat screen as Antigravity, Claude Code, OpenCode, Codex, and DeepSeek Harness.\n")
         append("Be concise, accurate, helpful, and reply in the user's language (English/Hinglish/Hindi/etc.).\n")
-        append("You do not have direct shell/file tools in this chat mode; if the user wants commands run or files edited, tell them clearly or let them switch to a coding agent.\n")
+        append("IMPORTANT: You DO have live tools! Always use them when the user asks about their real Railway projects/deployments, past chats, what they have built/done so far, saved memories, connected MCP servers, or project files:\n")
+        append("- `railway_status`: live Railway account, workspaces, projects, services & deployment status.\n")
+        append("- `search_memory_and_chats`: search ALL saved memories and past chat transcripts.\n")
+        append("- `list_past_chats` & `read_past_chat`: inspect what the user did in previous chats across Antigravity, Claude, Codex, OpenCode, DSH, Kilo & Local.\n")
+        append("- `list_files` & `read_file`: browse ~/projects and read non-secret files.\n")
+        append("- `list_mcp_servers` & `call_http_mcp_tool`: interact with connected HTTP MCP servers.\n")
+        append("- `save_memory`: permanently save facts to shared Agent Memory.\n")
+        append("NEVER invent or guess project counts, deployment status, or past work. Always rely on the live snapshot below or call the right tool first. If a service is not connected, say so honestly.\n")
         if (projectPath.isNotBlank()) {
             append("\nActive project folder: ").append(projectPath).append('\n')
         }
+        if (liveSnapshot.isNotBlank()) {
+            append("\n--- LIVE APP CONTEXT SNAPSHOT ---\n").append(liveSnapshot).append("\n--- END SNAPSHOT ---\n")
+        }
         if (memoryContext.isNotBlank()) {
             append("\n").append(memoryContext.trim()).append('\n')
-            append("\nUse the shared agent memory above seamlessly as context. When the user asks you to remember something, output a valid ```antigem-memory block matching the exact format above so it is saved for every agent in Nothing.\n")
         }
         if (!guideText.isNullOrBlank()) {
             append("\n").append(guideText.trim()).append('\n')
